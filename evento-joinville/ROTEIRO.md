@@ -3,7 +3,7 @@
 **Jantar reservado · 03 de dezembro de 2026 (quinta-feira) · 20h**
 **Santa Mistura · R. Otto Boehm, 722, América, Joinville/SC · CEP 89201-700**
 
-**Anfitriões:** Glaucio Gonçalves (Diretor Comercial, Softdata Hub de Tecnologia) e Luiz Calfat (Banker, XP Investimentos)
+**Anfitriões:** Glaucio Gonçalves e Luiz Calfat (Banker, XP Investimentos)
 **Convidados especiais:** André Torres (Economista, XP Investimentos) e Isabella Magalhães (Advogada, Patrimonial e Sucessório)
 
 ---
