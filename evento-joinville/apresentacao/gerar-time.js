@@ -128,10 +128,10 @@ s.addTable([[hd("Pílula"), hd("Pergunta enviada ao grupo"), hd("Quem responde")
 // 6 · Programação
 pres.addSection({ title: "A noite" });
 s = slide("A noite", "PROGRAMAÇÃO", "Roteiro da noite");
-const prog = [["20h00", "Recepção", "Luiz e Glaucio", 30], ["20h30", "Abertura", "Glaucio", 5], ["20h35", "Time e agenda", "Luiz", 5],
-  ["20h40", "I · Cenários", "André", 25], ["21h05", "II · Wealth Planning", "Isabella", 30], ["21h35", "III · Ecossistema XP 360°", "Luiz", 10], ["21h45", "Perguntas e jantar", "Todos", 0]];
+const prog = [["20h00", "Recepção", "Luiz e Glaucio", 30], ["20h30", "Abertura", "Glaucio", 5], ["20h35", "I · Ecossistema XP", "Luiz", 15],
+  ["20h50", "II · Cenários", "André", 25], ["21h15", "III · Wealth Planning", "Isabella", 25], ["21h40", "Próximos passos", "Luiz", 5], ["21h45", "Perguntas e jantar", "Todos", 0]];
 prog.forEach(([h, t, q, m], i) => {
-  const y = 2.0 + i * 0.64, dest = i >= 3 && i <= 5;
+  const y = 2.0 + i * 0.64, dest = i >= 2 && i <= 4;
   box(s, 0.6, y, 12.1, 0.56, dest ? C.accent1 : C.text2, "Linha " + t);
   const tc = dest ? C.text1 : C.background1;
   T(s, h, { x: 0.85, y, w: 1.3, h: 0.56, fontSize: 16, bold: true, color: dest ? C.text1 : C.accent1, valign: "middle", objectName: "Hora " + t });
