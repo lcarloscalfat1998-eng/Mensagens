@@ -3,7 +3,6 @@
   python3 -m gerador                          lista os modelos
   python3 -m gerador volta-ferias             todas as variantes, sem nome (lista de transmissão)
   python3 -m gerador volta-ferias --nome Ana --variante media
-  python3 -m gerador volta-ferias --canal email
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ def _periodo(agora: dt.datetime) -> str:
     return "Bom dia" if 5 <= h < 12 else "Boa tarde" if h < 18 else "Boa noite"
 
 
-def gerar(modelo: str, variante: str, nome: str | None = None, canal: str = "whatsapp",
+def gerar(modelo: str, variante: str, nome: str | None = None,
           agora: dt.datetime | None = None, seed: int | None = None) -> str:
     tom = yaml.safe_load((PASTA / "tom.yaml").read_text(encoding="utf-8"))
     mod = yaml.safe_load((PASTA / "modelos" / f"{modelo}.yaml").read_text(encoding="utf-8"))
@@ -30,17 +29,13 @@ def gerar(modelo: str, variante: str, nome: str | None = None, canal: str = "wha
     saud = (tom["saudacao_com_nome"] if nome else tom["saudacao_sem_nome"]).format(periodo=periodo, nome=nome)
     corpo = mod["variantes"][variante].format(saudacao=saud, nome=nome or "", periodo=periodo).strip()
     fecho = random.Random(seed).choice(tom["fechamentos"])
-    if canal == "whatsapp" and tom.get("emoji"):
+    if tom.get("emoji"):
         fecho += " 🙂"
-    if canal == "email":
-        corpo = corpo.replace("Tudo bem?\n", "Tudo bem?\n\n", 1)
-        fecho = fecho.replace("me chamar por aqui", "me responder por aqui")
-    texto = f"{corpo}\n\n{fecho}"
-    if canal == "email":
-        if tom.get("assinatura"):
-            texto += f"\n\nAbraço,\n{tom['assinatura']}"
-        else:
-            texto += "\n\nAbraço,"
+    # WhatsApp: uma linha em branco entre cada parágrafo.
+    paragrafos = [l.strip() for l in corpo.splitlines() if l.strip()] + [fecho]
+    if tom.get("assinatura"):
+        paragrafos.append(tom["assinatura"])
+    texto = "\n\n".join(paragrafos)
     return texto
 
 
@@ -49,7 +44,6 @@ def main():
     ap.add_argument("modelo", nargs="?")
     ap.add_argument("--nome", help="nome do cliente (sem nome = lista de transmissão)")
     ap.add_argument("--variante", help="curta, media ou completa (padrão: todas)")
-    ap.add_argument("--canal", choices=["whatsapp", "email"], default="whatsapp")
     a = ap.parse_args()
 
     if not a.modelo:
@@ -60,7 +54,7 @@ def main():
     mod = yaml.safe_load((PASTA / "modelos" / f"{a.modelo}.yaml").read_text(encoding="utf-8"))
     for v in [a.variante] if a.variante else list(mod["variantes"]):
         print(f"── {v.upper()} " + "─" * 40)
-        print(gerar(a.modelo, v, a.nome, a.canal))
+        print(gerar(a.modelo, v, a.nome))
         print()
 
 

@@ -1,6 +1,6 @@
 # Seu jeito de falar. Mude aqui e vale para todos os modelos.
-assinatura: ""            # ex.: "Carlos | Assessoria de Investimentos" (sai no fim de e-mails)
-emoji: true               # um emoji discreto no fim, só no WhatsApp
+assinatura: ""            # ex.: "Carlos | Assessoria de Investimentos" (sai no fim da mensagem; vazio = sem assinatura)
+emoji: true               # um emoji discreto no fim
 fechamentos:
   - Fico à disposição!
   - Qualquer coisa, é só me chamar por aqui.

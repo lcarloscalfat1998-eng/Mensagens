@@ -50,13 +50,12 @@ Python 3.11+ com `pandas`, `pyyaml` e `jinja2`. Para o PDF: Node com Playwright 
 
 ## Gerador de mensagens: `gerador/`
 
-Textos prontos no tom do assessor, para lista de transmissão, WhatsApp individual ou e-mail.
+Textos prontos no tom do assessor, para WhatsApp (lista de transmissão ou individual), com uma linha em branco entre os parágrafos.
 
 ```bash
 python3 -m gerador                                   # lista os modelos
 python3 -m gerador volta-ferias                      # curta, média e completa, sem nome
 python3 -m gerador volta-ferias --nome Ana --variante media
-python3 -m gerador volta-ferias --canal email
 ```
 
 - `gerador/tom.yaml`: assinatura, fechamentos, saudação e emoji. Vale para todos os modelos.
