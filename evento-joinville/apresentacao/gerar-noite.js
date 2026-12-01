@@ -71,6 +71,13 @@ const divisor = (sec, num, titulo, quem, frase, notes) => {
   s.addText([{ text: quem, options: { bold: true, breakLine: true, paraSpaceAfter: 14 } }, { text: frase, options: { italic: true } }], { placeholder: "body" });
   s.addNotes(notes);
 };
+// Imagem que não é 16:9: encaixa pela largura ou altura, centralizada sobre fundo preto
+const imgFit = (sec, file, pw, ph, notes) => {
+  const s = pres.addSlide({ masterName: "IMAGEM", sectionTitle: sec });
+  const r = pw / ph; let w = W, h = W / r; if (h > H) { h = H; w = H * r; }
+  s.addImage({ path: path.join(SL, file + ".jpg"), x: (W - w) / 2, y: (H - h) / 2, w, h, altText: "Slide " + file, objectName: "Slide " + file });
+  s.addNotes(notes);
+};
 // Slide reservado para material que o Luiz ainda vai enviar
 const reservado = (sec, kicker, titulo, oque, notes) => {
   const s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: sec });
@@ -122,8 +129,8 @@ const S1 = "I · Ecossistema XP";
 pres.addSection({ title: S1 });
 divisor(S1, "I", "Ecossistema XP", "com Luiz Calfat · Banker", "Vocês no centro. O ecossistema inteiro trabalha ao redor.",
   "Luiz (15 min). Apresenta a XP antes dos especialistas: quem somos, o tamanho, e como o cliente fica no centro.");
-reservado(S1, "ECOSSISTEMA XP · NOSSA HISTÓRIA", "A trajetória da XP", "Tabela da história da XP (a enviar pelo Luiz)", "Inserir a tabela da história da XP.");
-reservado(S1, "ECOSSISTEMA XP · BIG NUMBERS", "A XP em números", "Big Numbers (a enviar pelo Luiz)", "Inserir os Big Numbers.");
+imgFit(S1, "luiz-trajetoria", 1122, 558, "Trajetória da XP, de 2001 a 2025: IPO na Nasdaq em 2019, R$ 1,8 trilhão sob custódia, 4 milhões de clientes, melhor assessoria pelo 7º ano (Folha de S.Paulo).");
+imgFit(S1, "luiz-bignumbers", 1133, 636, "Big numbers: assessoria em todos os estados e mais de 170 cidades; mais de 2.500 assessores, mais de 1.000 especialistas e mais de 600 profissionais de qualidade.");
 img(S1, "luiz-p8", "O ecossistema com o cliente no centro: banking, advogados de planejamento patrimonial, especialistas em PJ, RF/RV e derivativos, crédito e câmbio, seguros, investors e suporte. Mesma ideia da pílula 12.");
 img(S1, "luiz-p12", "Processo de investimento: conecta os investimentos à vida e aos objetivos de cada cliente.");
 img(S1, "luiz-p34", "Carteira global (XP International): investir fora do Brasil na prática. Gancho para o André.");
