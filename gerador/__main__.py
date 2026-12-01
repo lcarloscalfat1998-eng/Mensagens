@@ -13,6 +13,7 @@ import random
 from pathlib import Path
 
 import yaml
+from zoneinfo import ZoneInfo
 
 PASTA = Path(__file__).resolve().parent
 
@@ -26,7 +27,7 @@ def gerar(modelo: str, variante: str, nome: str | None = None,
           agora: dt.datetime | None = None, seed: int | None = None, campos: dict | None = None) -> str:
     tom = yaml.safe_load((PASTA / "tom.yaml").read_text(encoding="utf-8"))
     mod = yaml.safe_load((PASTA / "modelos" / f"{modelo}.yaml").read_text(encoding="utf-8"))
-    periodo = _periodo(agora or dt.datetime.now())
+    periodo = _periodo(agora or dt.datetime.now(ZoneInfo("America/Sao_Paulo")))
     saud = (tom["saudacao_com_nome"] if nome else tom["saudacao_sem_nome"]).format(periodo=periodo, nome=nome)
     valores = {**(mod.get("campos") or {}), **{k: v for k, v in (campos or {}).items() if v is not None}}
     if valores.get("fundo") and not valores["fundo"].startswith(" "):
