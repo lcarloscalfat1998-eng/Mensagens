@@ -1,0 +1,22 @@
+titulo: Resgate para liquidar reserva
+descricao: Avisa que o resgate do fundo foi feito para a liquidação de uma reserva e que a ordem aguarda o aceite.
+# Campos que você pode trocar no comando (ex.: --dia 10 --fundo "XP Referenciado DI").
+campos:
+  dia: "3"
+  fundo: ""
+variantes:
+  curta: |
+    {saudacao}
+    Passando para te informar que temos uma reserva que liquida no dia {dia} e já fiz o resgate do fundo{fundo} para cobrir.
+    A ordem está disponível para o seu aceite. Se não conseguir aceitar ou preferir, me sinaliza que eu faço o resgate sem a assinatura.
+  media: |
+    {saudacao}
+    Passando aqui para te informar que temos uma reserva que vai liquidar no dia {dia}. Para garantir o saldo na data, fiz agora o resgate do fundo{fundo}.
+    A ordem já está disponível para o seu aceite no app.
+    Caso não consiga aceitar ou tenha preferência, é só me sinalizar que eu faço o resgate sem a assinatura.
+  completa: |
+    {saudacao}
+    Passando aqui para te informar que temos uma reserva que vai liquidar no dia {dia}. Para garantir que o saldo esteja disponível na data, fiz agora o resgate do fundo{fundo}.
+    A ordem já está disponível para o seu aceite no app.
+    Caso não consiga aceitar ou tenha preferência, é só me sinalizar por aqui que eu faço o resgate sem a assinatura, sem problema nenhum.
+    Assim que a reserva liquidar, te aviso.

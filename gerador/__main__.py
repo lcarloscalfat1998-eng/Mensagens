@@ -3,6 +3,7 @@
   python3 -m gerador                          lista os modelos
   python3 -m gerador volta-ferias             todas as variantes, sem nome (lista de transmissão)
   python3 -m gerador volta-ferias --nome Ana --variante media
+  python3 -m gerador resgate-reserva --dia 3 --fundo "XP Referenciado"
 """
 from __future__ import annotations
 
@@ -22,12 +23,15 @@ def _periodo(agora: dt.datetime) -> str:
 
 
 def gerar(modelo: str, variante: str, nome: str | None = None,
-          agora: dt.datetime | None = None, seed: int | None = None) -> str:
+          agora: dt.datetime | None = None, seed: int | None = None, campos: dict | None = None) -> str:
     tom = yaml.safe_load((PASTA / "tom.yaml").read_text(encoding="utf-8"))
     mod = yaml.safe_load((PASTA / "modelos" / f"{modelo}.yaml").read_text(encoding="utf-8"))
     periodo = _periodo(agora or dt.datetime.now())
     saud = (tom["saudacao_com_nome"] if nome else tom["saudacao_sem_nome"]).format(periodo=periodo, nome=nome)
-    corpo = mod["variantes"][variante].format(saudacao=saud, nome=nome or "", periodo=periodo).strip()
+    valores = {**(mod.get("campos") or {}), **{k: v for k, v in (campos or {}).items() if v is not None}}
+    if valores.get("fundo") and not valores["fundo"].startswith(" "):
+        valores["fundo"] = " " + valores["fundo"]   # "do fundo" ou "do fundo XP Referenciado"
+    corpo = mod["variantes"][variante].format(saudacao=saud, nome=nome or "", periodo=periodo, **valores).strip()
     fecho = random.Random(seed).choice(tom["fechamentos"])
     if tom.get("emoji"):
         fecho += " 🙂"
@@ -44,7 +48,11 @@ def main():
     ap.add_argument("modelo", nargs="?")
     ap.add_argument("--nome", help="nome do cliente (sem nome = lista de transmissão)")
     ap.add_argument("--variante", help="curta, media ou completa (padrão: todas)")
-    a = ap.parse_args()
+    a, extras = ap.parse_known_args()
+    campos = {}
+    for i, tok in enumerate(extras):   # campos do modelo: --dia 3 --fundo "XP Referenciado"
+        if tok.startswith("--"):
+            campos[tok[2:]] = extras[i + 1] if i + 1 < len(extras) else ""
 
     if not a.modelo:
         for f in sorted((PASTA / "modelos").glob("*.yaml")):
@@ -54,7 +62,7 @@ def main():
     mod = yaml.safe_load((PASTA / "modelos" / f"{a.modelo}.yaml").read_text(encoding="utf-8"))
     for v in [a.variante] if a.variante else list(mod["variantes"]):
         print(f"── {v.upper()} " + "─" * 40)
-        print(gerar(a.modelo, v, a.nome))
+        print(gerar(a.modelo, v, a.nome, campos=campos))
         print()
 
 

@@ -56,8 +56,10 @@ Textos prontos no tom do assessor, para WhatsApp (lista de transmissão ou indiv
 python3 -m gerador                                   # lista os modelos
 python3 -m gerador volta-ferias                      # curta, média e completa, sem nome
 python3 -m gerador volta-ferias --nome Ana --variante media
+python3 -m gerador resgate-reserva --dia 3 --fundo "XP Referenciado"   # campos do modelo
 ```
 
 - `gerador/tom.yaml`: assinatura, fechamentos, saudação e emoji. Vale para todos os modelos.
 - `gerador/modelos/*.yaml`: um arquivo por situação, com as variantes. Para criar um modelo novo, copie `volta-ferias.yaml`.
+- Campos de cada modelo (dia, fundo...) ficam em `campos:` no YAML, com valor padrão, e podem ser trocados no comando.
 - A saudação (bom dia/boa tarde/boa noite) sai conforme o horário.
