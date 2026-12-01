@@ -169,21 +169,13 @@ bloco("II", "Wealth Planning", "Isabella Magalhães", "isabella-magalhaes.jpg", 
   ["p.25 e 45", "Holding × pessoa física", "Resposta da pílula 08"],
   ["p.27", "5 perguntas para empresários", "Fechamento"],
 ]);
-s = slide("A noite", "BLOCO III · 10 MIN", "Ecossistema XP 360°");
-foto(s, "luiz-calfat.jpg", 0.75, 2.2, 1.6, "Luiz Calfat");
-T(s, [{ text: "Luiz Calfat", options: { fontSize: 20, bold: true, color: C.background1, breakLine: true } },
-      { text: "Liga o que André e Isabella mostraram a quem executa cada parte. Fecha com o convite para a conversa individual.", options: { fontSize: 15, color: C.accent2 } }],
-  { x: 0.6, y: 4.1, w: 3.4, h: 2.5, objectName: "Fio ecossistema" });
-const nodes = ["Serviços bancários", "Investimentos", "Mesa RF", "Mesa RV", "Advogados", "Client Solutions", "Investors", "Consultoria", "Atendimento"];
-const cx = 8.5, cy = 4.15, R = 2.1, nd = 1.15, cd = 1.6;
-nodes.forEach((n, i) => {
-  const a = -Math.PI / 2 + i * 2 * Math.PI / nodes.length, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
-  s.addShape(pres.shapes.OVAL, { x: x - nd / 2, y: y - nd / 2, w: nd, h: nd, fill: { color: C.text2 }, line: { color: C.accent1, width: 2 }, objectName: "Nó " + n });
-  T(s, n, { x: x - nd / 2, y: y - nd / 2, w: nd, h: nd, fontSize: 12, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0.05, objectName: "Rótulo " + n });
-});
-s.addShape(pres.shapes.OVAL, { x: cx - cd / 2, y: cy - cd / 2, w: cd, h: cd, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Centro" });
-T(s, [{ text: "Cliente", options: { fontSize: 24, bold: true, breakLine: true } }, { text: "QUEM ESCOLHE", options: { fontSize: 10, bold: true } }],
-  { x: cx - cd / 2, y: cy - cd / 2, w: cd, h: cd, color: C.text1, align: "center", valign: "middle", objectName: "Texto centro" });
+bloco("III", "Ecossistema XP 360°", "Luiz Calfat", "luiz-calfat.jpg", "10 A 15 MIN", "Liga o que André e Isabella mostraram a quem executa cada parte na XP. Fecha com o convite para a conversa individual.", [
+  ["p.2 e 8", "Manifesto e ecossistema", "Resposta da pílula 12: o cliente no centro"],
+  ["p.12 e 28", "Processo de investimento e Investors", "Executam o cenário do André"],
+  ["p.34", "Carteira global (XP International)", "Exterior e offshore na prática"],
+  ["p.35 e 36", "Planejamento patrimonial e seguros", "Executam o wealth planning da Isabella"],
+  ["p.29 e 39", "Soluções corporativas e compromisso", "Empresários da mesa; leva aos próximos passos"],
+]);
 
 // 10 · Pontos de atenção
 pres.addSection({ title: "Preparação" });

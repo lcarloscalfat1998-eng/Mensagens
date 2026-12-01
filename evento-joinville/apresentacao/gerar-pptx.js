@@ -7,7 +7,7 @@ const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js
 const D = __dirname;
 const FOTOS = path.join(D, "..", "fotos");
 const SL = path.join(D, "slides");
-const OUT = path.join(D, "Do_Mundo_a_Mesa_03-12.pptx");
+const OUT = path.join(D, process.env.SEM_APENDICE ? "Do_Mundo_a_Mesa_03-12_principal.pptx" : "Do_Mundo_a_Mesa_03-12_completa.pptx");
 
 const THEME = {
   name: "Do Mundo a Mesa",
@@ -220,31 +220,22 @@ divisor("III · Ecossistema XP", "III", "Ecossistema XP 360°", "com Luiz Calfat
   "Quem conversa com quem no seu patrimônio hoje?",
 ], "Luiz (10 min). Ligar o que André e Isabella mostraram a quem executa cada parte dentro da XP.");
 
-s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "III · Ecossistema XP" });
-s.addText("ECOSSISTEMA XP · VISÃO 360°", { placeholder: "kicker" });
-s.addText("Você no centro", { placeholder: "title" });
-const nodes = ["Serviços bancários", "Investimentos", "Mesa de Renda Fixa", "Mesa de Renda Variável", "Advogados", "Client Solutions", "Investors", "Consultoria", "Formas de atendimento"];
-s.addText("Vocês escolhem o caminho. O ecossistema inteiro trabalha ao redor para executar.", {
-  x: 0.6, y: 2.2, w: 4.6, h: 2.5, fontSize: 24, color: C.background1, valign: "top", margin: 0, isTextBox: true, objectName: "Texto ecossistema" });
-const cx = 8.95, cy = 4.0, R = 2.3, nd = 1.25, cd = 1.8;
-nodes.forEach((n, i) => {
-  const a = -Math.PI / 2 + i * 2 * Math.PI / nodes.length;
-  const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
-  s.addShape(pres.shapes.LINE, { x: Math.min(cx, x), y: Math.min(cy, y), w: Math.abs(x - cx) || 0.01, h: Math.abs(y - cy) || 0.01,
-    flipH: (x < cx) !== (y < cy) ? true : false, line: { color: C.accent1, width: 1.25, dashType: "dash" }, objectName: "Ligação " + n });
-});
-nodes.forEach((n, i) => {
-  const a = -Math.PI / 2 + i * 2 * Math.PI / nodes.length;
-  const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
-  s.addShape(pres.shapes.OVAL, { x: x - nd / 2, y: y - nd / 2, w: nd, h: nd, fill: { color: C.text2 }, line: { color: C.accent1, width: 2 }, objectName: "Nó " + n });
-  s.addText(n, { x: x - nd / 2, y: y - nd / 2, w: nd, h: nd, fontSize: 12, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0.05, isTextBox: true, objectName: "Rótulo " + n });
-});
-s.addShape(pres.shapes.OVAL, { x: cx - cd / 2, y: cy - cd / 2, w: cd, h: cd, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Centro" });
-s.addText([{ text: "Você", options: { fontSize: 32, bold: true, breakLine: true } }, { text: "QUEM ESCOLHE", options: { fontSize: 11, bold: true, charSpacing: 2 } }],
-  { x: cx - cd / 2, y: cy - cd / 2, w: cd, h: cd, color: C.text1, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: "Texto centro" });
-s.addNotes("A mesma imagem da pílula 12. 'Vocês escolhem o caminho. O ecossistema inteiro trabalha para executar.' Citar exemplos: o que o André mostrou vai para a mesa e para os investors; o que a Isabella mostrou vai para advogados, client solutions e consultoria.");
+const luiz = [
+  ["luiz-p2", "Abertura do bloco: 'Na XP, o impossível é o ponto de partida.'"],
+  ["luiz-p8", "RESPOSTA DA PÍLULA 12: o ecossistema com o cliente no centro. Banking, advogados de planejamento patrimonial, especialistas em PJ, RF/RV e derivativos, crédito e câmbio, seguros, investors e suporte."],
+  ["luiz-p7", "Produtos e serviços e experiência: o que sustenta o ecossistema."],
+  ["luiz-p12", "Processo de investimento: conecta o que o André mostrou à vida e aos objetivos de cada cliente."],
+  ["luiz-p28", "Equipe de Investors: quem executa, por classe de ativo, o cenário do André."],
+  ["luiz-p34", "Carteira global (XP International): onde o 'investir no exterior' do André e o offshore da Isabella se materializam."],
+  ["luiz-p35", "Planejamento patrimonial: as etapas para tirar do papel o que a Isabella mostrou."],
+  ["luiz-p36", "Seguros e consórcios: instrumentos de liquidez da sucessão (Isabella)."],
+  ["luiz-p29", "Soluções corporativas: para os empresários da mesa."],
+  ["luiz-p39", "Compromisso com o cliente. Fecha o bloco e leva aos próximos passos."],
+];
+luiz.forEach(([f, n]) => img("III · Ecossistema XP", f, n));
 
 // ---------- Encerramento ----------
+if (!process.env.SEM_APENDICE) {
 // ---------- Apêndice (reserva para perguntas) ----------
 pres.addSection({ title: "Apêndice · Cenários" });
 divisor("Apêndice · Cenários", "+", "Apêndice · Cenários", "Material de apoio · André Torres", ["Slides de reserva, para usar se surgirem perguntas sobre o tema."], "Não apresentar em sequência. Usar só se surgir pergunta sobre o tema.", "Material de apoio:");
@@ -252,6 +243,12 @@ divisor("Apêndice · Cenários", "+", "Apêndice · Cenários", "Material de ap
 pres.addSection({ title: "Apêndice · Wealth Planning" });
 divisor("Apêndice · Wealth Planning", "+", "Apêndice · Wealth Planning", "Material de apoio · Isabella Magalhães", ["Slides de reserva, para usar se surgirem perguntas sobre o tema."], "Não apresentar em sequência. Usar só se surgir pergunta sobre o tema.", "Material de apoio:");
 ["p2","p5","p7","p9","p16","p23","p30","p31","p33","p36","p39","p40","p43","p44"].forEach(p => img("Apêndice · Wealth Planning", "isabella-" + p, "Reserva."));
+
+pres.addSection({ title: "Apêndice · XP" });
+divisor("Apêndice · XP", "+", "Apêndice · Institucional XP", "Material de apoio · Luiz Calfat", ["Slides de reserva, para usar se surgirem perguntas sobre a XP."], "Não apresentar em sequência.", "Material de apoio:");
+["p4","p5","p6","p9","p10","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23","p24","p26","p27","p30","p31","p32","p33","p37","p38","p40"].forEach(p => img("Apêndice · XP", "luiz-" + p, "Reserva."));
+
+}
 
 pres.addSection({ title: "Encerramento" });
 s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Encerramento" });
