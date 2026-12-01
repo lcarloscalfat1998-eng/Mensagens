@@ -80,13 +80,13 @@ const img = (secao, file, notes) => {
   s.addImage({ path: path.join(SL, file + ".jpg"), x: 0, y: 0, w: W, h: H, altText: "Slide " + file, objectName: "Slide " + file });
   s.addNotes(notes);
 };
-const divisor = (secao, num, titulo, quem, perguntas, notes) => {
+const divisor = (secao, num, titulo, quem, perguntas, notes, cab = "Perguntas para esta noite:") => {
   const s = pres.addSlide({ masterName: "DIVISOR", sectionTitle: secao });
   s.addText(num, { placeholder: "numero" });
   s.addText(titulo, { placeholder: "title" });
   s.addText(quem, { placeholder: "quem" });
   s.addText([
-    { text: "As perguntas que vocês receberam no grupo:", options: { bold: true, breakLine: true, paraSpaceAfter: 8 } },
+    { text: cab, options: { bold: true, breakLine: true, paraSpaceAfter: 8 } },
     ...perguntas.map((p, i) => ({ text: p, options: { bullet: true, italic: true, breakLine: i < perguntas.length - 1, paraSpaceAfter: 6 } })),
   ], { placeholder: "body" });
   s.addNotes(notes);
@@ -133,9 +133,9 @@ pessoas.forEach(([f, n, r, c], i) => {
 s.addNotes("Luiz (5 min): agradecer ao Glaucio pela generosidade de abrir a mesa e apresentar André e Isabella.");
 
 s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Abertura" });
-s.addText("COMO A NOITE FUNCIONA", { placeholder: "kicker" });
-s.addText("Cada pílula terminou com uma pergunta", { placeholder: "title" });
-s.addText("Nas últimas semanas, vocês receberam pílulas no grupo. Hoje, cada pergunta ganha sua resposta.", {
+s.addText("PROGRAMAÇÃO", { placeholder: "kicker" });
+s.addText("A agenda da noite", { placeholder: "title" });
+s.addText("Uma conversa sobre o que vem pela frente: do cenário global ao planejamento de cada família.", {
   x: 0.6, y: 2.2, w: 4.6, h: 3.5, fontSize: 24, color: C.background1, valign: "top", margin: 0, isTextBox: true, objectName: "Texto formato" });
 const agenda = [
   ["◆", "Abertura", "Glaucio Gonçalves", "20h30"],
@@ -154,7 +154,7 @@ agenda.forEach(([r, t, q, h], i) => {
   ], { x: 6.9, y, w: 4.4, h: 0.92, valign: "middle", margin: 0, isTextBox: true, objectName: "Txt " + t });
   s.addText(h, { x: 11.3, y, w: 1.2, h: 0.92, fontSize: 16, bold: true, color: tc, align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: "Hora " + t });
 });
-s.addNotes("Luiz: 'As pílulas que vocês receberam terminavam com perguntas. Hoje vamos respondê-las.' Passar a palavra ao André.");
+s.addNotes("Luiz: apresentar a agenda e passar a palavra ao André.");
 
 // ---------- Bloco I · André ----------
 pres.addSection({ title: "I · Cenários" });
@@ -165,6 +165,7 @@ divisor("I · Cenários", "I", "Cenários", "com André Torres · Economista", [
 const andre = [
   ["andre-p3", "Abertura. 'Lembram da pílula O mundo mudou de regime? Isso foi 2026.' Pílula 03."],
   ["andre-p12", "Pílula 03, item Juros globais: bancos centrais de países desenvolvidos voltando a subir juros."],
+  ["andre-p10", "Fed Funds: expectativa para a reunião de 09/12. Material de classificação interna."],
   ["andre-p7", "OPCIONAL. Pílula 03, risco político: perda das duas casas nos EUA."],
   ["andre-p18", "OPCIONAL. IA e hyperscalers: gancho para empresários."],
   ["andre-p5", "RESPOSTA DA PÍLULA 03: 'Diversificamos porque não temos 100% de certeza do futuro.'"],
@@ -173,6 +174,8 @@ const andre = [
   ["andre-p28", "Pílula 04, item Juros reais altos."],
   ["andre-p32", "Pílula 04: oportunidade na renda fixa, e armadilha para quem fica parado."],
   ["andre-p29", "RESPOSTA DA PÍLULA 04: posicionamento pós-eleições; diversificação global com relevância reforçada."],
+  ["andre-p38", "Carteiras recomendadas (Brasil): ponto de partida para a alocação. Reforçar que cada carteira depende do perfil."],
+  ["andre-p39", "Carteiras de alocação global."],
   ["andre-p15", "Pílula 04, item Câmbio: o termômetro."],
   ["andre-p14", "PONTE: '7 motivos para investir no exterior. E como estruturar isso? Com a Isabella.'"],
 ];
@@ -201,6 +204,7 @@ const isa = [
   ["isabella-p22", "Pílula 05: previdência; sem ITCMD (Tema 1.214 do STF)."],
   ["isabella-p38", "PÍLULA 06: 10% sobre dividendos acima de R$ 50 mil/mês e IR mínimo acima de R$ 600 mil/ano. Mesmos números da imagem."],
   ["isabella-p41", "Pílula 06: simulação isentos × tributáveis com R$ 15 milhões."],
+  ["isabella-p47", "Tax News: propostas de tributação em discussão no Congresso. Apresentar de forma neutra."],
   ["isabella-p32", "PÍLULA 07: offshore, moeda forte, fora do inventário brasileiro, IR de 15%."],
   ["isabella-p34", "RESPOSTA DA PÍLULA 07: a estrutura certa, pessoa física × PIC."],
   ["isabella-p35", "OPCIONAL. Pílula 07: TOD e conta conjunta para evitar inventário no exterior."],
@@ -241,6 +245,14 @@ s.addText([{ text: "Você", options: { fontSize: 32, bold: true, breakLine: true
 s.addNotes("A mesma imagem da pílula 12. 'Vocês escolhem o caminho. O ecossistema inteiro trabalha para executar.' Citar exemplos: o que o André mostrou vai para a mesa e para os investors; o que a Isabella mostrou vai para advogados, client solutions e consultoria.");
 
 // ---------- Encerramento ----------
+// ---------- Apêndice (reserva para perguntas) ----------
+pres.addSection({ title: "Apêndice · Cenários" });
+divisor("Apêndice · Cenários", "+", "Apêndice · Cenários", "Material de apoio · André Torres", ["Slides de reserva, para usar se surgirem perguntas sobre o tema."], "Não apresentar em sequência. Usar só se surgir pergunta sobre o tema.", "Material de apoio:");
+["p2","p8","p9","p11","p17","p19","p20","p21","p23","p30","p31","p34","p36","p41","p42","p43"].forEach(p => img("Apêndice · Cenários", "andre-" + p, "Reserva."));
+pres.addSection({ title: "Apêndice · Wealth Planning" });
+divisor("Apêndice · Wealth Planning", "+", "Apêndice · Wealth Planning", "Material de apoio · Isabella Magalhães", ["Slides de reserva, para usar se surgirem perguntas sobre o tema."], "Não apresentar em sequência. Usar só se surgir pergunta sobre o tema.", "Material de apoio:");
+["p2","p5","p7","p9","p16","p23","p30","p31","p33","p36","p39","p40","p43","p44"].forEach(p => img("Apêndice · Wealth Planning", "isabella-" + p, "Reserva."));
+
 pres.addSection({ title: "Encerramento" });
 s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Encerramento" });
 s.addText("PRÓXIMOS PASSOS", { placeholder: "kicker" });
