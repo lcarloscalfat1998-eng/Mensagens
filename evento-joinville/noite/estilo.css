@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, "Liberation Sans", sans-serif; color: #111; font-size: 10.5pt; line-height: 1.45; }
+.capa { background: #000; color: #fff; padding: 22px 26px; border-left: 8px solid #FFC709; margin-bottom: 18px; }
+.capa .mk { font-weight: 900; font-size: 22pt; letter-spacing: -.04em; }
+.capa .k { color: #FFC709; font-size: 8.5pt; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; margin-top: 10px; }
+.capa h1 { font-size: 24pt; font-weight: 900; letter-spacing: -.03em; line-height: 1.05; margin-top: 6px; }
+.capa p { color: #ccc; margin-top: 8px; font-size: 10pt; }
+h2 { font-size: 14pt; font-weight: 800; letter-spacing: -.01em; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 3px solid #FFC709; break-after: avoid; }
+h3 { font-size: 11pt; font-weight: 800; margin: 14px 0 6px; break-after: avoid; }
+p { margin: 4px 0; }
+ul { margin: 4px 0 4px 18px; }
+li { margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; break-inside: auto; }
+th { background: #000; color: #FFC709; text-align: left; padding: 6px 7px; font-size: 8.5pt; letter-spacing: .06em; text-transform: uppercase; }
+td { padding: 6px 7px; border-bottom: 1px solid #ddd; vertical-align: top; }
+tr { break-inside: avoid; }
+td.pg { font-weight: 800; white-space: nowrap; width: 44px; }
+td.t { white-space: nowrap; font-weight: 700; width: 70px; }
+.tag { display: inline-block; font-size: 7.5pt; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.ess { background: #FFC709; color: #000; }
+.opc { background: #eee; color: #444; }
+.ponte { background: #000; color: #FFC709; }
+.alerta { background: #fff6d6; border-left: 5px solid #FFC709; padding: 9px 12px; margin: 8px 0; break-inside: avoid; }
+.box { border: 1px solid #ddd; padding: 9px 12px; margin: 8px 0; break-inside: avoid; }
+.check li { list-style: none; margin-left: -18px; padding-left: 24px; position: relative; margin-top: 5px; }
+.check li::before { content: ""; position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border: 2px solid #000; border-radius: 2px; }
+.muted { color: #666; }
+.small { font-size: 8.5pt; }
+.quote { font-weight: 700; font-style: italic; }
+.page-break { break-before: page; }
