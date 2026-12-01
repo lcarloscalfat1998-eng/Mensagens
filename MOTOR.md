@@ -47,3 +47,18 @@ Posições de clientes ficam em `clientes/` e os documentos em `saidas/`. As dua
 ## Requisitos
 
 Python 3.11+ com `pandas`, `pyyaml` e `jinja2`. Para o PDF: Node com Playwright e Chromium.
+
+## Gerador de mensagens: `gerador/`
+
+Textos prontos no tom do assessor, para lista de transmissão, WhatsApp individual ou e-mail.
+
+```bash
+python3 -m gerador                                   # lista os modelos
+python3 -m gerador volta-ferias                      # curta, média e completa, sem nome
+python3 -m gerador volta-ferias --nome Ana --variante media
+python3 -m gerador volta-ferias --canal email
+```
+
+- `gerador/tom.yaml`: assinatura, fechamentos, saudação e emoji. Vale para todos os modelos.
+- `gerador/modelos/*.yaml`: um arquivo por situação, com as variantes. Para criar um modelo novo, copie `volta-ferias.yaml`.
+- A saudação (bom dia/boa tarde/boa noite) sai conforme o horário.
