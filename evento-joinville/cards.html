@@ -173,7 +173,7 @@ const cards = [
     <div class="kicker">Anfitriões e convidados especiais</div>
     <h1 style="font-size:92px">Quem senta <em>com você.</em></h1>
     <div class="people">${E.pessoas.map(p=>`<div class="person">${av(p)}<div class="role">${p.titulo}</div><div class="nm">${p.nome}</div><div class="cg">${p.cargo}</div></div>`).join("")}</div>`},
-  ...specialists.map((p,i)=>({id:`10${"abcdefg"[i]}-${p.slug}`, date:i===0?"2026-11-30":"2026-12-01", tag:"Quem estará à mesa", body:`
+  ...specialists.map((p,i)=>({id:`10${"abcdefg"[i]}-${p.slug}`, date:"2026-12-01", tag:"Quem estará à mesa", body:`
     <div class="kicker">${p.titulo} · ${p.papel}</div>
     <div class="spot" style="margin-top:44px">${av(p)}</div>
     <h1 style="font-size:80px;margin-top:40px">${p.nome}</h1>

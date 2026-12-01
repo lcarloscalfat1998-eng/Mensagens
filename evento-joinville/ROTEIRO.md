@@ -17,7 +17,7 @@ A série vai do mais amplo ao mais pessoal: **o mundo → o Brasil → a famíli
 - O fechamento é o ecossistema XP em 360°: o cliente no centro, escolhendo, e todos os serviços da XP ao redor dele.
 - As mensagens são enviadas no grupo, sempre no plural.
 
-**Calendário revisado em 23/11:** a pílula 04 (Brasil) não foi enviada em 20/11. As peças seguintes foram deslocadas em um dia, e as imagens foram geradas de novo com a contagem regressiva correta.
+**Calendário revisado em 23/11 e 01/12:** a pílula 04 (Brasil) não foi enviada em 20/11. As peças seguintes foram deslocadas em um dia, e as imagens foram geradas de novo com a contagem regressiva correta. Em 01/12, a apresentação do André (não enviada em 30/11) passou a sair junto com a da Isabella.
 
 ---
 
@@ -28,15 +28,15 @@ A série vai do mais amplo ao mais pessoal: **o mundo → o Brasil → a famíli
 | 01 | sex 13/11 | 9h | Save the date | Enviada |
 | 02 | seg 16/11 | 8h30 | A agenda | Enviada |
 | 03 | qua 18/11 | 8h30 | Geopolítica & Macro | Enviada |
-| 04 | seg 23/11 | hoje | Brasil político & econômico | A enviar |
-| 05 | ter 24/11 | 8h30 | Sucessão | A enviar |
-| 06 | qua 25/11 | 8h30 | Tributação | A enviar |
-| 07 | qui 26/11 | 8h30 | Offshore | A enviar |
-| 08 | sex 27/11 | 8h30 | Holdings | A enviar |
-| 09 | seg 30/11 | 8h30 | Quem estará à mesa | A enviar |
-| 10 | seg 30/11 | 14h | Economista: André Torres | A enviar |
+| 04 | seg 23/11 | 8h30 | Brasil político & econômico | Enviada |
+| 05 | ter 24/11 | 8h30 | Sucessão | Enviada |
+| 06 | qua 25/11 | 8h30 | Tributação | Enviada |
+| 07 | qui 26/11 | 8h30 | Offshore | Enviada |
+| 08 | sex 27/11 | 8h30 | Holdings | Enviada |
+| 09 | seg 30/11 | 8h30 | Quem estará à mesa | Enviada |
+| 10 | ter 01/12 | 8h30 | Economista: André Torres | A enviar |
 | 11 | ter 01/12 | 8h30 | Advogada: Isabella Magalhães | A enviar |
-| 12 | ter 01/12 | 14h | Ecossistema XP 360° | A enviar |
+| 12 | ter 01/12 | 17h | Ecossistema XP 360° | A enviar |
 | 13 | qua 02/12 | 10h | Véspera | A enviar |
 | 14 | qui 03/12 | 10h | É hoje | A enviar |
 | 15 | sex 04/12 | 10h | Obrigado | A enviar |
@@ -74,11 +74,11 @@ A série vai do mais amplo ao mais pessoal: **o mundo → o Brasil → a famíli
 **09 · 30/11 · Quem estará à mesa**
 > Bom dia a todos! Começa a semana do nosso jantar. Quero apresentar quem estará com a gente na quinta. O Glaucio Gonçalves, nosso anfitrião, abre a noite. Eu conduzo o encontro ao lado de dois convidados especiais, escolhidos a dedo para os temas da noite. Hoje e amanhã apresento cada um deles.
 
-**10 · 30/11 · Economista: André Torres**
-> Apresento o André Torres, economista que conduzirá a conversa sobre cenários. Formado pelo Insper, tem mais de 11 anos de mercado, com passagens pelas tesourarias do Haitong e do Scotiabank, pelo Bradesco Private Bank e pela Genial. Há mais de três anos na XP, desenha estratégias de alocação para investidores de alta renda.
+**10 · 01/12 · Economista: André Torres**
+> Bom dia a todos! Conforme prometido, apresento quem conduzirá os temas da noite. O André Torres, economista, vai conduzir a conversa sobre cenários. Formado pelo Insper, tem mais de 11 anos de mercado, com passagens pelas tesourarias do Haitong e do Scotiabank, pelo Bradesco Private Bank e pela Genial. Há mais de três anos na XP, desenha estratégias de alocação para investidores de alta renda.
 
 **11 · 01/12 · Advogada: Isabella Magalhães**
-> Bom dia a todos! Apresento a Isabella Magalhães, advogada que conduzirá a conversa de wealth planning. Dedica a carreira a patrimônio e estruturas de investimento de famílias de alta renda, no Brasil e no exterior. É mestre pelo Insper, pós-graduada em Planejamento Patrimonial e Sucessório pela FGV e certificada CFP. Sucessão, offshore e holdings fazem parte do seu dia a dia.
+> E a Isabella Magalhães, advogada, vai conduzir a conversa de wealth planning. Dedica a carreira a patrimônio e estruturas de investimento de famílias de alta renda, no Brasil e no exterior. É mestre pelo Insper, pós-graduada em Planejamento Patrimonial e Sucessório pela FGV e certificada CFP. Sucessão, offshore e holdings fazem parte do seu dia a dia.
 
 **12 · 01/12 · Ecossistema XP 360°**
 > Para fechar a noite, o ecossistema XP: cada um de vocês no centro e, ao redor, serviços bancários, investimentos, mesas de renda fixa e renda variável, advogados, client solutions, investors, consultoria e diferentes formas de atendimento. Quem escolhe o caminho é o cliente. O ecossistema inteiro trabalha para executar.
