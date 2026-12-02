@@ -34,10 +34,10 @@ A série vai do mais amplo ao mais pessoal: **o mundo → o Brasil → a famíli
 | 07 | qui 26/11 | 8h30 | Offshore | Enviada |
 | 08 | sex 27/11 | 8h30 | Holdings | Enviada |
 | 09 | seg 30/11 | 8h30 | Quem estará à mesa | Enviada |
-| 10 | ter 01/12 | 8h30 | Economista: André Torres | A enviar |
-| 11 | ter 01/12 | 8h30 | Advogada: Isabella Magalhães | A enviar |
-| 12 | ter 01/12 | 17h | Ecossistema XP 360° | A enviar |
-| 13 | qua 02/12 | 10h | Véspera | A enviar |
+| 10 | ter 01/12 | 8h30 | Economista: André Torres | Enviada |
+| 11 | ter 01/12 | 8h30 | Advogada: Isabella Magalhães | Enviada |
+| 12 | qua 02/12 | 10h | Ecossistema XP 360° | A enviar |
+| 13 | qua 02/12 | 16h | Véspera | A enviar |
 | 14 | qui 03/12 | 10h | É hoje | A enviar |
 | 15 | sex 04/12 | 10h | Obrigado | A enviar |
 
@@ -80,11 +80,11 @@ A série vai do mais amplo ao mais pessoal: **o mundo → o Brasil → a famíli
 **11 · 01/12 · Advogada: Isabella Magalhães**
 > E a Isabella Magalhães, advogada, vai conduzir a conversa de wealth planning. Dedica a carreira a patrimônio e estruturas de investimento de famílias de alta renda, no Brasil e no exterior. É mestre pelo Insper, pós-graduada em Planejamento Patrimonial e Sucessório pela FGV e certificada CFP. Sucessão, offshore e holdings fazem parte do seu dia a dia.
 
-**12 · 01/12 · Ecossistema XP 360°**
-> Para fechar a noite, o ecossistema XP: cada um de vocês no centro e, ao redor, serviços bancários, investimentos, mesas de renda fixa e renda variável, advogados, client solutions, investors, consultoria e diferentes formas de atendimento. Quem escolhe o caminho é o cliente. O ecossistema inteiro trabalha para executar.
+**12 · 02/12 · Ecossistema XP 360°**
+> Bom dia a todos! Para abrir a noite de amanhã, o ecossistema XP: cada um de vocês no centro e, ao redor, serviços bancários, investimentos, mesas de renda fixa e renda variável, advogados, client solutions, investors, consultoria e diferentes formas de atendimento. Quem escolhe o caminho é o cliente. O ecossistema inteiro trabalha para executar.
 
 **13 · 02/12 · Véspera**
-> Bom dia a todos! Amanhã é o nosso jantar. Nos encontramos às 20h no Santa Mistura, na R. Otto Boehm, 722, América, Joinville. Localização: https://maps.google.com/?q=Santa+Mistura+R.+Otto+Boehm+722+Joinville Peço a gentileza de confirmarem a presença aqui ou no meu privado, para fecharmos a reserva.
+> Boa tarde a todos! Amanhã é o nosso jantar. Nos encontramos às 20h no Santa Mistura, na R. Otto Boehm, 722, América, Joinville. Localização: https://maps.google.com/?q=Santa+Mistura+R.+Otto+Boehm+722+Joinville Peço a gentileza de confirmarem a presença aqui ou no meu privado, para fecharmos a reserva.
 
 **14 · 03/12 · É hoje**
 > Bom dia a todos! É hoje: às 20h, no Santa Mistura. Nos vemos à mesa.
