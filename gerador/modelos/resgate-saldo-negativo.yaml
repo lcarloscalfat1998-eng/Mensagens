@@ -12,7 +12,6 @@ variantes:
     {saudacao}
     Passando aqui para te avisar que estou fazendo o resgate do valor referente à reserva que fizemos no mês de {mes}.
     A liquidação acontece {quando}, e o resgate é para garantir o saldo na data e evitar que a conta fique negativa.
-    Se tiver alguma dúvida, é só me chamar.
   completa: |
     {saudacao}
     Passando aqui para te avisar que estou fazendo o resgate do valor referente à reserva que fizemos no mês de {mes}.
