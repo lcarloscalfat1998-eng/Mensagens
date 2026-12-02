@@ -1,0 +1,21 @@
+titulo: Resgate para cobrir liquidação de reserva
+descricao: Avisa que o valor da reserva está sendo resgatado para a liquidação não deixar a conta negativa.
+# Campos que você pode trocar no comando (ex.: --mes dezembro --quando "no dia 10").
+campos:
+  mes: novembro
+  quando: amanhã
+variantes:
+  curta: |
+    {saudacao}
+    Passando para avisar que estou resgatando o valor referente à reserva que fizemos em {mes}, que liquida {quando}. Assim evitamos que a conta fique com saldo negativo.
+  media: |
+    {saudacao}
+    Passando aqui para te avisar que estou fazendo o resgate do valor referente à reserva que fizemos no mês de {mes}.
+    A liquidação acontece {quando}, e o resgate é para garantir o saldo na data e evitar que a conta fique negativa.
+    Se tiver alguma dúvida, é só me chamar.
+  completa: |
+    {saudacao}
+    Passando aqui para te avisar que estou fazendo o resgate do valor referente à reserva que fizemos no mês de {mes}.
+    A liquidação acontece {quando}, e o resgate é para garantir que o saldo esteja disponível na data, evitando que a conta fique negativa.
+    Caso a ordem precise do seu aceite, ela já fica disponível no app. Se não conseguir aceitar ou preferir, me sinaliza que eu resolvo por aqui.
+    Assim que a reserva liquidar, te aviso.

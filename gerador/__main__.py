@@ -4,6 +4,7 @@
   python3 -m gerador volta-ferias             todas as variantes, sem nome (lista de transmissão)
   python3 -m gerador volta-ferias --nome Ana --variante media
   python3 -m gerador resgate-reserva --dia 3 --fundo "XP Referenciado"
+  python3 -m gerador resgate-saldo-negativo --periodo "Boa noite"   (força a saudação)
 """
 from __future__ import annotations
 
@@ -27,9 +28,9 @@ def gerar(modelo: str, variante: str, nome: str | None = None,
           agora: dt.datetime | None = None, seed: int | None = None, campos: dict | None = None) -> str:
     tom = yaml.safe_load((PASTA / "tom.yaml").read_text(encoding="utf-8"))
     mod = yaml.safe_load((PASTA / "modelos" / f"{modelo}.yaml").read_text(encoding="utf-8"))
-    periodo = _periodo(agora or dt.datetime.now(ZoneInfo("America/Sao_Paulo")))
+    periodo = (campos or {}).get("periodo") or _periodo(agora or dt.datetime.now(ZoneInfo("America/Sao_Paulo")))
     saud = (tom["saudacao_com_nome"] if nome else tom["saudacao_sem_nome"]).format(periodo=periodo, nome=nome)
-    valores = {**(mod.get("campos") or {}), **{k: v for k, v in (campos or {}).items() if v is not None}}
+    valores = {**(mod.get("campos") or {}), **{k: v for k, v in (campos or {}).items() if v is not None and k != "periodo"}}
     if valores.get("fundo") and not valores["fundo"].startswith(" "):
         valores["fundo"] = " " + valores["fundo"]   # "do fundo" ou "do fundo XP Referenciado"
     corpo = mod["variantes"][variante].format(saudacao=saud, nome=nome or "", periodo=periodo, **valores).strip()

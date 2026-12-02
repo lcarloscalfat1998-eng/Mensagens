@@ -62,4 +62,4 @@ python3 -m gerador resgate-reserva --dia 3 --fundo "XP Referenciado"   # campos 
 - `gerador/tom.yaml`: assinatura, fechamentos, saudação e emoji. Vale para todos os modelos.
 - `gerador/modelos/*.yaml`: um arquivo por situação, com as variantes. Para criar um modelo novo, copie `volta-ferias.yaml`.
 - Campos de cada modelo (dia, fundo...) ficam em `campos:` no YAML, com valor padrão, e podem ser trocados no comando.
-- A saudação (bom dia/boa tarde/boa noite) sai conforme o horário.
+- A saudação (bom dia/boa tarde/boa noite) sai conforme o horário de Brasília; `--periodo "Boa noite"` força uma.
