@@ -5,6 +5,7 @@ const docs = [
   ["guia-da-noite.html", "Guia_da_Noite_03-12.pdf"],
   ["checklist-andre.html", "Checklist_Andre_Torres.pdf"],
   ["checklist-isabella.html", "Checklist_Isabella_Magalhaes.pdf"],
+  ["roteiro-luiz.html", "Roteiro_Luiz_03-12.pdf"],
 ];
 (async () => {
   const b = await chromium.launch();
