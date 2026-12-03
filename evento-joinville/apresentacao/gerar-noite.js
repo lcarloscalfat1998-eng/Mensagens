@@ -113,7 +113,7 @@ s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Abertura" });
 s.addText("PROGRAMAÇÃO", { placeholder: "kicker" }); s.addText("A agenda da noite", { placeholder: "title" });
 T(s, "Uma conversa sobre o que vem pela frente: do cenário global ao planejamento de cada família.", { x: 0.6, y: 2.2, w: 4.6, h: 3.5, fontSize: 24, color: C.background1, objectName: "Texto agenda" });
 [["◆", "Abertura", "Glaucio Gonçalves", "20h30"], ["I", "Ecossistema XP", "Luiz Calfat", "20h35"],
- ["II", "Cenários", "André Torres", "20h50"], ["III", "Wealth Planning", "Isabella Magalhães", "21h15"]].forEach(([r, t, q, h], i) => {
+ ["II", "Wealth Planning", "Isabella Magalhães", "20h50"], ["III", "Cenários", "André Torres", "21h20"]].forEach(([r, t, q, h], i) => {
   const y = 2.2 + i * 1.08, dk = i === 0;
   box(s, 5.7, y, 7.0, 0.92, dk ? C.accent1 : C.text2, "Bloco " + t);
   const tc = dk ? C.text1 : C.background1;
@@ -133,34 +133,28 @@ imgFit(S1, "luiz-trajetoria", 1122, 558, "Trajetória da XP, de 2001 a 2025: IPO
 imgFit(S1, "luiz-bignumbers", 1133, 636, "Big numbers: assessoria em todos os estados e mais de 170 cidades; mais de 2.500 assessores, mais de 1.000 especialistas e mais de 600 profissionais de qualidade.");
 img(S1, "luiz-p8", "O ecossistema com o cliente no centro: banking, advogados de planejamento patrimonial, especialistas em PJ, RF/RV e derivativos, crédito e câmbio, seguros, investors e suporte. Mesma ideia da pílula 12.");
 img(S1, "luiz-p12", "Processo de investimento: conecta os investimentos à vida e aos objetivos de cada cliente.");
-img(S1, "luiz-p34", "Carteira global (XP International): investir fora do Brasil na prática. Gancho para o André.");
+img(S1, "luiz-p34", "Carteira global (XP International): investir fora do Brasil na prática. Gancho para o André, que fecha a noite.");
 img(S1, "luiz-p35", "Planejamento patrimonial: as etapas e as preocupações comuns. Gancho para a Isabella.");
-img(S1, "luiz-p29", "Soluções corporativas: para os empresários da mesa. Fecha o bloco e passa a palavra ao André.");
+img(S1, "luiz-p29", "Soluções corporativas: para os empresários da mesa. Fecha o bloco e passa a palavra à Isabella.");
 
-// ================= II · CENÁRIOS (André) =================
-const S2 = "II · Cenários";
+// ================= II · WEALTH PLANNING (Isabella): deck completo, a pedido dela =================
+const S2 = "II · Wealth Planning";
 pres.addSection({ title: S2 });
-divisor(S2, "II", "Cenários", "com André Torres · Economista", "Seu patrimônio está preparado para um mundo menos previsível?",
-  "André (25 min). Retoma as pílulas 03 e 04.");
-img(S2, "andre-p3", "Abertura: 2026, o ano em que o mundo mudou de regime.");
-img(S2, "andre-p12", "Juros globais: bancos centrais de países desenvolvidos voltando a subir juros.");
-img(S2, "andre-p26", "Brasil: PIB para baixo, inflação para cima e dívida crescente. 2027 começa agora.");
-img(S2, "andre-p29", "Posicionamento pós-eleições: como cada classe deve se comportar.");
-img(S2, "andre-p15", "Dólar: simulações de câmbio.");
-img(S2, "andre-p14", "7 motivos para investir no exterior. Ponte para a Isabella.");
+divisor(S2, "II", "Wealth Planning", "com Isabella Magalhães · Advogada", "Se algo acontecesse amanhã, sua família saberia o que fazer?",
+  "Isabella (30 min). Deck completo dela, na ordem original.");
+for (let p = 1; p <= 47; p++) img(S2, "isabella-p" + p, "Isabella · página " + p + " do deck original.");
 
-// ================= III · WEALTH PLANNING (Isabella) =================
-const S3 = "III · Wealth Planning";
+// ================= III · CENÁRIOS (André) =================
+const S3 = "III · Cenários";
 pres.addSection({ title: S3 });
-divisor(S3, "III", "Wealth Planning", "com Isabella Magalhães · Advogada", "Se algo acontecesse amanhã, sua família saberia o que fazer?",
-  "Isabella (25 min). Mesma ordem das pílulas 05 a 08: sucessão, tributação, offshore, holdings.");
-img(S3, "isabella-p4", "Quebra-gelo: 'Pai rico, filho nobre, neto pobre'.");
-img(S3, "isabella-p11", "Até 20% do patrimônio: o número da pílula 05. Citar o caso real: R$ 15 milhões de patrimônio, R$ 3 milhões de custo.");
-img(S3, "isabella-p10", "O que mudou com a reforma: ITCMD progressivo e base pelo valor de mercado. Comentar a situação em SC.");
-img(S3, "isabella-p38", "Lei 15.270: dividendos e IR mínimo. Mesmos números da pílula 06.");
-img(S3, "isabella-p14", "As ferramentas disponíveis.");
-img(S3, "isabella-p34", "Offshore: a PIC como estrutura. Pílula 07.");
-img(S3, "isabella-p45", "Holding × pessoa física após a reforma. Pílula 08.");
+divisor(S3, "III", "Cenários", "com André Torres · Economista", "Seu patrimônio está preparado para um mundo menos previsível?",
+  "André (25 min). Retoma as pílulas 03 e 04.");
+img(S3, "andre-p3", "Abertura: 2026, o ano em que o mundo mudou de regime.");
+img(S3, "andre-p12", "Juros globais: bancos centrais de países desenvolvidos voltando a subir juros.");
+img(S3, "andre-p26", "Brasil: PIB para baixo, inflação para cima e dívida crescente. 2027 começa agora.");
+img(S3, "andre-p29", "Posicionamento pós-eleições: como cada classe deve se comportar.");
+img(S3, "andre-p15", "Dólar: simulações de câmbio.");
+img(S3, "andre-p14", "7 motivos para investir no exterior. Fecha o bloco e passa a palavra ao Luiz para os próximos passos.");
 
 // ================= ENCERRAMENTO =================
 pres.addSection({ title: "Encerramento" });
