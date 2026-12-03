@@ -153,6 +153,8 @@ img(S3, "andre-p3", "Abertura: 2026, o ano em que o mundo mudou de regime.");
 img(S3, "andre-p12", "Juros globais: bancos centrais de países desenvolvidos voltando a subir juros.");
 img(S3, "andre-p26", "Brasil: PIB para baixo, inflação para cima e dívida crescente. 2027 começa agora.");
 img(S3, "andre-p29", "Posicionamento pós-eleições: como cada classe deve se comportar.");
+img(S3, "andre-p38", "Padrão de alocação XP (Brasil): carteiras conservadora, moderada e sofisticada, com retorno esperado e volatilidade-alvo. Reforçar que é ponto de partida e que cada alocação depende do perfil.");
+img(S3, "andre-p39", "Carteira de alocação global: a parcela em dólar.");
 img(S3, "andre-p15", "Dólar: simulações de câmbio.");
 img(S3, "andre-p14", "7 motivos para investir no exterior. Fecha o bloco e passa a palavra ao Luiz para os próximos passos.");
 
