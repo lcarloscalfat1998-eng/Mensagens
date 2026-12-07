@@ -29,7 +29,10 @@ def gerar(modelo: str, variante: str, nome: str | None = None,
     tom = yaml.safe_load((PASTA / "tom.yaml").read_text(encoding="utf-8"))
     mod = yaml.safe_load((PASTA / "modelos" / f"{modelo}.yaml").read_text(encoding="utf-8"))
     periodo = (campos or {}).get("periodo") or _periodo(agora or dt.datetime.now(ZoneInfo("America/Sao_Paulo")))
-    saud = (tom["saudacao_com_nome"] if nome else tom["saudacao_sem_nome"]).format(periodo=periodo, nome=nome)
+    if (campos or {}).get("periodo"):
+        saud = f"{periodo}, {nome}! Tudo bem?" if nome else f"{periodo}! Tudo bem?"
+    else:
+        saud = (tom["saudacao_com_nome"] if nome else tom["saudacao_sem_nome"]).format(periodo=periodo, nome=nome)
     valores = {**(mod.get("campos") or {}), **{k: v for k, v in (campos or {}).items() if v is not None and k != "periodo"}}
     if valores.get("fundo") and not valores["fundo"].startswith(" "):
         valores["fundo"] = " " + valores["fundo"]   # "do fundo" ou "do fundo XP Referenciado"

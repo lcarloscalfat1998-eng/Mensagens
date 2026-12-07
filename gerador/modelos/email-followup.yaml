@@ -1,5 +1,5 @@
 titulo: Follow-up de e-mail enviado + fechamento de carteira
-descricao: Para quem já recebeu o e-mail. Pergunta se ficou dúvida, marca o fechamento de carteira (evolução do mês e sugestões) e traz o parágrafo do XP Office Prime (apague para quem não recebeu essa sugestão).
+descricao: Para quem já recebeu o e-mail. Pergunta se ficou dúvida, tom consultivo (SPIN), puxa a conversa sobre o momento do cliente e traz o parágrafo do XP Office Prime (apague para quem não recebeu essa sugestão).
 campos:
   quando_enviei: sexta
   mes: novembro
@@ -7,7 +7,7 @@ campos:
 variantes:
   media: |
     {saudacao}
-    Te mandei um e-mail na {quando_enviei} com algumas sugestões para a sua carteira. Conseguiu dar uma olhada? Ficou com alguma dúvida?
-    Queria aproveitar para marcar o nosso fechamento de carteira por vídeo, para conversarmos sobre como foi a evolução em {mes} e passarmos juntos pelas sugestões.
-    Uma das sugestões é o XP Office Prime e eu gostaria de já deixar a sua reserva autorizada. Por uma questão de capacity a oferta tem limite de captação, então reservar agora ajuda a garantir o seu espaço. E se depois não fizer sentido, a gente cancela sem problema nenhum.
-    Como está a sua agenda a partir de {a_partir_de}? Me fala um dia e horário que fica bom que eu já te mando o convite.
+    Te mandei na {quando_enviei} um e-mail com a evolução da sua carteira em {mes}, junto com algumas sugestões. Conseguiu dar uma olhada?
+    Antes de mexer em qualquer coisa, queria entender como você está vendo os seus investimentos hoje. Mudou algo nos seus planos para os próximos meses? Tem algum objetivo ou alguma necessidade de caixa que eu deva considerar?
+    Uma das sugestões é o XP Office Prime. Como a oferta tem limite de captação, se você topar eu já deixo a reserva autorizada e a gente confirma na conversa se faz sentido para o seu momento. Se não fizer, é só cancelar.
+    Vamos marcar o fechamento de carteira por vídeo para olharmos isso juntos? Como fica a sua agenda a partir de {a_partir_de}?
