@@ -1,5 +1,5 @@
-titulo: Follow-up de e-mail enviado + convite para reunião
-descricao: Para quem já recebeu o e-mail com as sugestões. Pergunta se ficou dúvida e propõe uma reunião.
+titulo: Follow-up de e-mail enviado + fechamento de carteira
+descricao: Para quem já recebeu o e-mail com as sugestões. Pergunta se ficou dúvida, propõe o fechamento de carteira por vídeo e traz o parágrafo da reserva do XP Office Prime (apague para quem não tem o fundo).
 campos:
   quando_enviei: sexta
   a_partir_de: quarta-feira
@@ -7,9 +7,11 @@ variantes:
   curta: |
     {saudacao}
     Te mandei um e-mail na {quando_enviei} com algumas sugestões para a sua carteira. Conseguiu dar uma olhada? Ficou com alguma dúvida?
-    Aproveitando, vamos marcar uma reunião para conversarmos sobre os pontos? Como está a sua agenda a partir de {a_partir_de}?
+    Aproveitando, gostaria de marcar o fechamento de carteira por vídeo, para passarmos juntos pelas sugestões. Como está a sua agenda a partir de {a_partir_de}?
+    Sobre o XP Office Prime: como você já tem o fundo, gostaria de deixar a sua reserva autorizada. A oferta tem limite de captação, então reservar agora garante o seu espaço e, se depois não fizer sentido, a gente cancela sem problema.
   media: |
     {saudacao}
     Passando aqui sobre o e-mail que te mandei na {quando_enviei}, com as sugestões para a sua carteira. Conseguiu dar uma olhada? Ficou com alguma dúvida sobre os pontos?
-    Aproveitando, gostaria de marcar uma reunião rápida por vídeo para passarmos juntos pelas sugestões e ver o que faz mais sentido para você.
+    Aproveitando, gostaria de marcar o fechamento de carteira por vídeo, para passarmos juntos pelas sugestões e ver o que faz mais sentido para você.
+    Sobre o XP Office Prime: como você já tem o fundo, gostaria de deixar a sua reserva autorizada desde já. Por uma questão de capacity, a oferta tem limite de captação, então a reserva garante o seu espaço. E fica tranquilo: se depois não fizer sentido, a gente cancela sem problema nenhum.
     Como está a sua agenda a partir de {a_partir_de}? Me passa um dia e horário que fica bom que eu já envio o convite.
