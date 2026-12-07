@@ -6,5 +6,5 @@ fechamentos:
   - Qualquer coisa, é só me chamar por aqui.
   - Conta comigo!
 # Saudação: sem nome (lista de transmissão) ou com nome (mensagem individual).
-saudacao_sem_nome: "Oi, tudo bem?"          # com --periodo "Bom dia" vira "Bom dia! Tudo bem?"
-saudacao_com_nome: "Oi, {nome}, tudo bem?"
+saudacao_sem_nome: "{periodo}! Tudo bem?"
+saudacao_com_nome: "{periodo}, {nome}! Tudo bem?"

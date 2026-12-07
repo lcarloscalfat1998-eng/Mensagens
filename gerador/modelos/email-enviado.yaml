@@ -1,12 +1,12 @@
 titulo: Aviso de e-mail com a evolução do mês + fechamento de carteira
-descricao: Para quem está recebendo o e-mail com a evolução da carteira. Tom consultivo (SPIN), puxa a conversa sobre o momento do cliente antes das sugestões. O parágrafo do XP Office Prime é opcional (apague para quem não recebeu essa sugestão).
+descricao: Para quem está recebendo o e-mail com a evolução da carteira. Avisa do envio, marca o fechamento de carteira por vídeo (evolução do mês e sugestões). O parágrafo do XP Office Prime é opcional (apague para quem não recebeu essa sugestão).
 campos:
   mes: novembro
   a_partir_de: quarta
 variantes:
   media: |
     {saudacao}
-    Acabei de te enviar um e-mail com a evolução da sua carteira em {mes}. Nele também deixei algumas sugestões.
-    Antes de mexer em qualquer coisa, queria entender como você está vendo os seus investimentos hoje. Mudou algo nos seus planos para os próximos meses? Tem algum objetivo ou alguma necessidade de caixa que eu deva considerar?
-    Uma das sugestões é o XP Office Prime. Como a oferta tem limite de captação, se você topar eu já deixo a reserva autorizada e a gente confirma na conversa se faz sentido para o seu momento. Se não fizer, é só cancelar.
-    Vamos marcar o fechamento de carteira por vídeo para olharmos isso juntos? Como fica a sua agenda a partir de {a_partir_de}?
+    Passando aqui para avisar que acabei de te enviar um e-mail com a evolução da sua carteira em {mes} e algumas sugestões. Quando puder, dá uma olhada.
+    Aproveitando, gostaria de marcar o fechamento de carteira por vídeo, para passarmos juntos pela evolução do mês e pelas sugestões.
+    Uma das sugestões é o XP Office Prime e eu gostaria de já deixar a sua reserva autorizada. Por uma questão de capacity a oferta tem limite de captação, então reservar agora ajuda a garantir o seu espaço. Se depois não fizer sentido, a gente cancela sem problema.
+    Como está a sua agenda a partir de {a_partir_de}? Me fala um dia e horário que fica bom que eu já te mando o convite.
