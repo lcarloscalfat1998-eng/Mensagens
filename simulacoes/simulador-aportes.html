@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de aportes</title>
+<meta name="claude:search" content="Simulador de valor futuro para aportes mensais em renda fixa, com taxa Selic, percentual do CDI, inflação e imposto de renda regressivo. O usuário ajusta aporte, prazo e taxas e vê um cartão com saldo bruto, líquido e em poder de compra de hoje e gráfico de evolução, pronto para virar imagem, e uma tabela ano a ano. Calculadora de investimentos e juros compostos em preto e amarelo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, money tool an advisor screenshots for a client
+   IDEA a black statement card with the yellow figure that matters
+   PICTURE the card itself, balance climbing month by month, contributions in grey and interest in yellow, real value as a white line
+   COLOUR black #0a0a0a, surface #151515, yellow #ffc709, greys
+   TYPE Manrope 800 for figures + Inter
+   LAYOUT controls left, card right; phone stacks title, card, controls */
+:root{--bg:#0a0a0a;--sf:#151515;--ink:#f3f3f3;--mut:#a6a6a6;--line:#2b2b2b;--acc:#ffc709;--accs:#2a230a;--grey:#5a5a5a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,3.6vw,38px);font-weight:800;line-height:1.1}
+h1 em{font-style:normal;color:var(--acc)}
+h2{font-size:20px;font-weight:700;margin-bottom:12px}
+.lede{color:var(--mut);margin:6px 0 0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+form{display:grid;gap:14px;background:var(--sf);padding:18px;border:1px solid var(--line);border-radius:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.f{display:flex;align-items:center;border:1px solid var(--line);background:var(--bg);height:44px;border-radius:6px}
+.f span{padding:0 10px;color:var(--mut);font-size:14px;white-space:nowrap}
+.f input,.f select{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;padding:0 10px;height:100%;font-variant-numeric:tabular-nums}
+.f select option{background:var(--sf)}
+.f:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+input:focus,select:focus{outline:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;border-radius:6px}
+button:hover{background:var(--acc);color:#0a0a0a}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin:0}
+.card{background:var(--sf);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:clamp(18px,3vw,30px)}
+.ct{font:700 15px Manrope,sans-serif;color:var(--acc);margin:0}
+.cs{font:700 clamp(20px,2.4vw,26px)/1.2 Manrope,sans-serif;margin:4px 0 18px}
+.hero{background:var(--accs);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.hero small,.figs small{font-size:13px;color:var(--mut);display:block}
+.hero b{display:block;font:800 clamp(34px,5vw,52px)/1.1 Manrope,sans-serif;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.figs div{background:var(--sf);padding:10px 12px}
+.figs b{display:block;font:800 clamp(18px,2vw,22px)/1.25 Manrope,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:clamp(220px,28vw,300px);margin-top:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--sf);stroke-width:4px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.foot{font-size:12px;color:var(--mut);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--acc)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{font-weight:700;color:var(--acc)}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:18px">
+  <h1>Simulador de <em>aportes mensais</em></h1>
+  <p class="lede">Ajuste os valores e tire um print do cartão para enviar à cliente.</p>
+</header>
+
+<main class="band grid" style="padding-top:0">
+  <form id="f" autocomplete="off">
+    <label>Aporte mensal<div class="f"><span>R$</span><input id="ap" type="text" inputmode="decimal" value="12.000"></div></label>
+    <label>Saldo inicial<div class="f"><span>R$</span><input id="ini" type="text" inputmode="decimal" value="0"></div></label>
+    <div class="two">
+      <label>Prazo<div class="f"><input id="anos" type="number" min="1" max="40" step="1" value="5"><span>anos</span></div></label>
+      <label>% do CDI<div class="f"><input id="pct" type="number" min="50" max="200" step="1" value="100"><span>%</span></div></label>
+    </div>
+    <div class="two">
+      <label>Selic / CDI<div class="f"><input id="sel" type="number" step="0.01" value="9.34"><span>% a.a.</span></div></label>
+      <label>Inflação<div class="f"><input id="inf" type="number" step="0.01" value="5.12"><span>% a.a.</span></div></label>
+    </div>
+    <label>Tributação<div class="f"><select id="ir"><option value="reg">IR regressivo (CDB, Tesouro)</option><option value="15">15% fixo (simplificado)</option><option value="0">Isento (LCI, LCA, CRI, CRA)</option></select></div></label>
+    <label class="chk"><input id="cor" type="checkbox"> Corrigir o aporte pela inflação a cada ano</label>
+    <div class="row"><button type="button" id="med">Médias 2016 a 2025</button><button type="button" id="reset">Limpar ajustes</button></div>
+    <p class="note">Médias geométricas da Selic acumulada (BCB) e do IPCA (IBGE) de 2016 a 2025.</p>
+  </form>
+
+  <section class="res" aria-live="polite">
+    <div class="card" id="card">
+      <p class="ct">Simulação de aportes mensais</p>
+      <p class="cs" id="cs"></p>
+      <div class="hero" id="hero"></div>
+      <div class="figs" id="figs"></div>
+      <div class="fig"><svg id="ch" role="img" aria-label="Evolução do saldo mês a mês"></svg></div>
+      <div class="leg"><span><i style="background:var(--grey)"></i>Total aportado</span><span><i style="background:var(--acc)"></i>Rendimento bruto</span><span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>Saldo líquido em reais de hoje</span></div>
+      <p class="foot" id="foot"></p>
+    </div>
+  </section>
+</main>
+
+<section class="band">
+  <h2>Ano a ano</h2>
+  <div class="scroll"><table id="tb"></table></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pc=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const num=s=>{s=String(s).trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?v:0};
+const ids=['ap','ini','anos','pct','sel','inf','ir','cor'];
+const isC=k=>$(k).type==='checkbox';
+const defs={};ids.forEach(k=>defs[k]=isC(k)?$(k).checked:$(k).value);
+try{const s=JSON.parse(localStorage.getItem('sim-aportes-v2')||'{}');ids.forEach(k=>{if(k in s){if(isC(k))$(k).checked=s[k];else $(k).value=s[k]}})}catch(e){}
+const irRate=(d,mo)=>mo==='0'?0:mo==='15'?.15:d<=180?.225:d<=360?.2:d<=720?.175:.15;
+
+function calc(){
+  const A=num($('ap').value),I0=num($('ini').value),yrs=Math.max(1,Math.min(40,Math.round(num($('anos').value)||1)));
+  const sel=num($('sel').value)/100,pct=num($('pct').value)/100,inf=num($('inf').value)/100,mode=$('ir').value,cor=$('cor').checked;
+  const ann=(1+((1+sel)**(1/252)-1)*pct)**252-1,m=(1+ann)**(1/12)-1,im=(1+inf)**(1/12)-1,n=yrs*12;
+  const lots=I0>0?[{v:I0,c:I0,t:0}]:[],pts=[{k:0,c:I0,g:I0,r:I0}],rows=[];
+  for(let k=1;k<=n;k++){
+    const a=cor?A*(1+inf)**Math.floor((k-1)/12):A;
+    if(a>0)lots.push({v:a,c:a,t:k-1});
+    let g=0,c=0,net=0;
+    for(const l of lots){l.v*=1+m;g+=l.v;c+=l.c;net+=l.v-(l.v-l.c)*irRate((k-l.t)*30.42,mode)}
+    const real=net/(1+im)**k;pts.push({k,c,g,r:real});
+    if(k%12===0)rows.push({y:k/12,a,c,g,ir:g-net,net,real});
+  }
+  return {A,I0,yrs,sel,pct,ann,inf,mode,cor,pts,rows,L:rows[rows.length-1]};
+}
+const nice=v=>{const p=10**Math.floor(Math.log10(v||1)),f=v/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
+const short=v=>v>=1e6?(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?Math.round(v/1e3)+' mil':String(v);
+
+function draw(R){
+  const s=$('ch'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ml=W<520?44:58,mr=10,mt=22,mb=26,pw=W-ml-mr,ph=H-mt-mb;
+  const max=Math.max(...R.pts.map(p=>p.g))||1,step=nice(max/4),top=Math.ceil(max/step)*step;
+  const n=R.pts.length-1,x=k=>ml+pw*k/n,y=v=>mt+ph*(1-v/top);
+  const area=(f,b)=>'M'+R.pts.map(p=>x(p.k)+','+y(f(p))).join('L')+'L'+R.pts.slice().reverse().map(p=>x(p.k)+','+y(b(p))).join('L')+'Z';
+  let g='';
+  for(let v=0;v<=top;v+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;
+  g+=`<path d="${area(p=>p.c,()=>0)}" fill="var(--grey)"/><path d="${area(p=>p.g,p=>p.c)}" fill="var(--acc)"/>`;
+  g+=`<path d="M${R.pts.map(p=>x(p.k)+','+y(p.r)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const ev=R.yrs<=10?1:R.yrs<=20?(W<520?5:2):5;
+  for(let a=0;a<=R.yrs;a+=ev)if(W>=520||a%(ev*2)===0||a===R.yrs)g+=`<text x="${x(a*12)}" y="${H-6}" text-anchor="${a===0?'start':a===R.yrs?'end':'middle'}">${a===0?'hoje':'ano '+a}</text>`;
+  const lp=R.pts[n];g+=`<circle cx="${x(n)}" cy="${y(lp.g)}" r="4" fill="var(--acc)"/><text x="${x(n)-8}" y="${y(lp.g)-9}" text-anchor="end" style="fill:var(--ink);font-weight:600">${brl(lp.g)}</text>`;
+  s.innerHTML=g;
+}
+
+let last;
+function run(){
+  const R=calc(),L=R.L;last=R;
+  $('cs').textContent=`${brl(R.A)} por mês durante ${R.yrs} ${R.yrs>1?'anos':'ano'}${R.I0>0?' + '+brl(R.I0)+' iniciais':''}`;
+  $('hero').innerHTML=`<small>Saldo líquido ao fim do prazo</small><b>${brl(L.net)}</b>`;
+  $('figs').innerHTML=`<div><small>Total aportado</small><b>${brl(L.c)}</b></div><div><small>Saldo bruto</small><b>${brl(L.g)}</b></div><div><small>Rendimento bruto</small><b>${brl(L.g-L.c)}</b></div><div><small>Em reais de hoje</small><b>${brl(L.real)}</b></div>`;
+  const tax=R.mode==='reg'?'IR regressivo':R.mode==='15'?'IR de 15%':'isento de IR';
+  $('foot').textContent=`Premissas ${Math.round(R.pct*100)}% do CDI com Selic de ${pc(R.sel*100)} a.a., inflação de ${pc(R.inf*100)} a.a., ${tax}${R.cor?', aporte corrigido pela inflação':''}. Médias de 2016 a 2025. Projeção, não é garantia de rentabilidade.`;
+  $('tb').innerHTML='<tr><th>Ano</th><th>Aporte mensal</th><th>Aportado</th><th>Saldo bruto</th><th>IR se resgatar</th><th>Saldo líquido</th><th>Em reais de hoje</th></tr>'+
+    R.rows.map(r=>`<tr><td>${r.y}</td><td>${brl(r.a)}</td><td>${brl(r.c)}</td><td>${brl(r.g)}</td><td>${brl(r.ir)}</td><td>${brl(r.net)}</td><td>${brl(r.real)}</td></tr>`).join('');
+  draw(R);
+  try{const s={};ids.forEach(k=>s[k]=isC(k)?$(k).checked:$(k).value);localStorage.setItem('sim-aportes-v2',JSON.stringify(s))}catch(e){}
+}
+$('f').addEventListener('input',run);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('med').addEventListener('click',()=>{$('sel').value='9.34';$('inf').value='5.12';run()});
+$('reset').addEventListener('click',()=>{ids.forEach(k=>{if(isC(k))$(k).checked=defs[k];else $(k).value=defs[k]});run()});
+for(const k of ['ap','ini'])$(k).addEventListener('blur',()=>{$(k).value=num($(k).value).toLocaleString('pt-BR',{maximumFractionDigits:2})});
+const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('ch'));
+run();
+}
+</script>
+</body>
+</html>
