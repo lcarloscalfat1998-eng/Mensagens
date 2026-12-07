@@ -1,0 +1,15 @@
+titulo: Follow-up de e-mail enviado + convite para reunião
+descricao: Para quem já recebeu o e-mail com as sugestões. Pergunta se ficou dúvida e propõe uma reunião.
+campos:
+  quando_enviei: sexta
+  a_partir_de: quarta-feira
+variantes:
+  curta: |
+    {saudacao}
+    Te mandei um e-mail na {quando_enviei} com algumas sugestões para a sua carteira. Conseguiu dar uma olhada? Ficou com alguma dúvida?
+    Aproveitando, vamos marcar uma reunião para conversarmos sobre os pontos? Como está a sua agenda a partir de {a_partir_de}?
+  media: |
+    {saudacao}
+    Passando aqui sobre o e-mail que te mandei na {quando_enviei}, com as sugestões para a sua carteira. Conseguiu dar uma olhada? Ficou com alguma dúvida sobre os pontos?
+    Aproveitando, gostaria de marcar uma reunião rápida por vídeo para passarmos juntos pelas sugestões e ver o que faz mais sentido para você.
+    Como está a sua agenda a partir de {a_partir_de}? Me passa um dia e horário que fica bom que eu já envio o convite.
