@@ -1,0 +1,15 @@
+titulo: Agradecimento a prospect pelo jantar + convite leve
+descricao: Agradece o jantar/evento e oferece, sem pressão, uma conversa sobre os investimentos.
+campos:
+  evento: jantar
+  quando: sexta-feira
+variantes:
+  curta: |
+    {saudacao}
+    Passando para agradecer pela companhia no {evento} de {quando}. Foi muito bom te conhecer e conversar com você!
+    Se em algum momento fizer sentido, fico à disposição para tomarmos um café ou fazermos uma conversa rápida por vídeo sobre os seus investimentos, sem compromisso nenhum.
+  media: |
+    {saudacao}
+    Passando aqui para agradecer pelo {evento} de {quando}. Foi um prazer te conhecer e trocar uma ideia, gostei muito da conversa!
+    Como comentei, trabalho com assessoria de investimentos, ajudando a organizar a carteira, buscar boas oportunidades e acompanhar tudo de perto.
+    Se em algum momento fizer sentido para você, fico feliz em marcar um café ou uma conversa rápida por vídeo, sem compromisso, só para entender seus objetivos e ver se consigo te ajudar de alguma forma.
