@@ -1,16 +1,12 @@
 titulo: Aviso de e-mail enviado + fechamento de carteira
-descricao: Para quem está recebendo hoje o e-mail com as sugestões. Avisa do envio, propõe o fechamento de carteira por vídeo e traz o parágrafo da reserva do XP Office Prime (apague para quem não recebeu essa sugestão).
+descricao: Para quem está recebendo hoje o e-mail. Avisa do envio, marca o fechamento de carteira (evolução do mês e sugestões) e traz o parágrafo do XP Office Prime (apague para quem não recebeu essa sugestão).
 campos:
-  a_partir_de: quarta-feira
+  mes: novembro
+  a_partir_de: quarta
 variantes:
-  curta: |
-    {saudacao}
-    Acabei de te enviar um e-mail com algumas sugestões para a sua carteira. Dá uma olhada quando puder.
-    Aproveitando, gostaria de marcar o fechamento de carteira por vídeo, para passarmos juntos pelas sugestões. Como está a sua agenda a partir de {a_partir_de}?
-    Uma das sugestões é o XP Office Prime, e gostaria de já deixar a sua reserva autorizada. A oferta tem limite de captação, então reservar agora ajuda a garantir o seu espaço e, se depois não fizer sentido, a gente cancela sem problema.
   media: |
     {saudacao}
-    Passando aqui para avisar que acabei de te enviar um e-mail com algumas sugestões para a sua carteira. Quando puder, dá uma olhada.
-    Aproveitando, gostaria de marcar o fechamento de carteira por vídeo, para passarmos juntos pelas sugestões e ver o que faz mais sentido para você.
-    Uma das sugestões é o XP Office Prime, e gostaria de já deixar a sua reserva autorizada. Por uma questão de capacity, a oferta tem limite de captação, então reservar agora ajuda a garantir o seu espaço. E fica tranquilo: se depois não fizer sentido, a gente cancela sem problema nenhum.
-    Como está a sua agenda a partir de {a_partir_de}? Me passa um dia e horário que fica bom que eu já envio o convite.
+    Acabei de te enviar um e-mail com algumas sugestões para a sua carteira, dá uma olhada quando puder.
+    Queria aproveitar para marcar o nosso fechamento de carteira por vídeo, para conversarmos sobre como foi a evolução em {mes} e passarmos juntos pelas sugestões.
+    Uma das sugestões é o XP Office Prime e eu gostaria de já deixar a sua reserva autorizada. Por uma questão de capacity a oferta tem limite de captação, então reservar agora ajuda a garantir o seu espaço. E se depois não fizer sentido, a gente cancela sem problema nenhum.
+    Como está a sua agenda a partir de {a_partir_de}? Me fala um dia e horário que fica bom que eu já te mando o convite.

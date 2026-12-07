@@ -42,6 +42,8 @@ def gerar(modelo: str, variante: str, nome: str | None = None,
     if tom.get("assinatura"):
         paragrafos.append(tom["assinatura"])
     texto = "\n\n".join(paragrafos)
+    if ":" in texto or "—" in texto:   # estilo do assessor: sem dois-pontos nem travessão
+        print(f"ATENÇÃO: o modelo {modelo}/{variante} tem dois-pontos ou travessão no texto.")
     return texto
 
 

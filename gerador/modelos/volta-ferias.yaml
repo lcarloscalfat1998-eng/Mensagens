@@ -3,7 +3,7 @@ descricao: Aviso de retorno, para quem te chamou no período ou para a base toda
 variantes:
   curta: |
     {saudacao}
-    Voltei de férias e já estou na ativa por aqui. Vi que você me chamou nesse período: como posso te ajudar? Se tiver alguma demanda ou algo pendente comigo, me fala que já priorizo.
+    Voltei de férias e já estou na ativa por aqui. Vi que você me chamou nesse período, como posso te ajudar? Se tiver alguma demanda ou algo pendente comigo, me fala que já priorizo.
   media: |
     {saudacao}
     Passando para avisar que voltei de férias e já estou 100% por aqui.
@@ -13,4 +13,4 @@ variantes:
     {saudacao}
     Voltei de férias, com as energias renovadas, e já estou 100% por aqui.
     Vi que você me chamou nesse período e quero retomar contigo o quanto antes. Como posso te ajudar? Tem alguma demanda específica, alguma coisa que eu esteja te devendo ou algum ponto da carteira que você queira conversar?
-    Aproveitando: o mercado teve alguns movimentos nessas últimas semanas. Se fizer sentido, a gente marca uma conversa rápida para revisar sua posição e ver se está tudo alinhado com seus objetivos.
+    Aproveitando, o mercado teve alguns movimentos nessas últimas semanas. Se fizer sentido, a gente marca uma conversa rápida para revisar sua posição e ver se está tudo alinhado com seus objetivos.
