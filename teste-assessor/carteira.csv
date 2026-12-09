@@ -1,0 +1,6 @@
+ativo,emissor,classe,indexador,taxa,vencimento,valor
+CDB,Banco Master,RF Bancário,CDI,120%,2027-03,1800000
+LCA,Banco do Brasil,RF Bancário,CDI,92%,2026-12,2500000
+Debênture incentivada,Eletrobras,Crédito Privado,IPCA+,6.8%,2032-05,3000000
+Tesouro IPCA+,Tesouro,Título Público,IPCA+,6.5%,2035-05,1500000
+Fundo Multimercado,Gestora X,Multimercado,-,-,-,1200000
