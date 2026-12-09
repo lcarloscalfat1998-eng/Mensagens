@@ -3,7 +3,7 @@
 Base: `carteira.csv` (R$ 10,0 mi na XP). Data-base 09/12/2026.
 Planilha com os números e a proposta: `proposta_antes_depois.xlsx`.
 
-> **Faltam para fechar os números:** o CDI, o IPCA projetado, a taxa de mercado e a duration da debênture Eletrobras 2032, e as taxas do dia para LCA/LCI e NTN-B longa. Esses campos estão marcados como [PREENCHER] na aba Premissas. A planilha recalcula sozinha quando forem preenchidos. Não usei nenhuma taxa de memória.
+> **Premissas preenchidas em 09/12/2026:** CDI 13,65% a.a. e IPCA 5,32% (Focus 2027). **Ainda faltam:** a taxa de mercado e a duration da debênture Eletrobras 2032, e as taxas do dia para LCA/LCI e NTN-B longa. Esses campos estão marcados como [PREENCHER] na aba Premissas. A planilha recalcula sozinha quando forem preenchidos. Não usei nenhuma taxa de memória.
 
 ---
 
