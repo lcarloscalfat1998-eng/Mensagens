@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vender ativo</title>
+<meta name="claude:search" content="Simulador de venda de um ativo da carteira: informe patrimônio, rentabilidade em percentual do CDI, o ativo, o deságio e o destino do dinheiro (fica em caixa, troca por outro ativo ou o cliente resgata). Mostra como a carteira fica depois: patrimônio, rentabilidade acumulada, taxa média projetada, rendimento por ano e prazo para recuperar o deságio. Visual escuro com destaque amarelo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa do assessor, direta, números grandes
+   IDEA: a boleta de venda, com o antes e depois da carteira ao lado
+   PICTURE: para onde vai cada real do ativo vendido (barra empilhada) e o antes/depois
+   COLOUR and TYPE: preto #0a0a0a, superfície #151515, amarelo #ffc709; Inter tabular
+   LAYOUT: boleta à esquerda, carteira depois à direita; empilha abaixo de 900px */
+:root{color-scheme:dark;--bg:#0a0a0a;--sf:#151515;--sf2:#1e1e1e;--ln:#2a2a2a;--ink:#f2f2f2;--mut:#9a9a9a;--y:#ffc709;--up:#5fd38d;--dn:#ff6b6b;--bl:#7aa7ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h1 b{color:var(--y)}
+.sub{color:var(--mut);margin:0 0 24px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.card+.card{margin-top:16px}
+h2{font-size:17px;margin:0 0 12px;font-weight:700}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.row+.row{margin-top:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:9px;padding:0 10px;font:inherit;font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:9px;overflow:hidden;margin-bottom:12px;width:max-content;max-width:100%}
+.seg button{height:42px;padding:0 14px;background:transparent;color:var(--mut);border:0;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--y);color:#000;font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;height:44px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chk input{width:20px;height:20px;accent-color:var(--y)}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}.hint b{color:var(--ink)}
+.res{position:sticky;top:16px}
+@media(max-width:900px){.res{position:static}}
+.flow{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--sf2);margin:4px 0 8px}
+.flow i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.leg span{display:flex;align-items:center;gap:6px;white-space:nowrap}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.leg b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+th,td{padding:9px 0;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;font-weight:500}
+th{color:var(--mut);font-size:13px}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th+th,td+td{padding-left:16px}
+td.af{font-weight:800;color:var(--y);font-size:17px}
+.up{color:var(--up)}.dn{color:var(--dn)}.zero{color:var(--mut)}
+.d{font-size:13px;display:block;font-weight:600}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.kp div{background:var(--sf2);border-radius:10px;padding:12px}
+.kp small{display:block;color:var(--mut);font-size:13px}
+.kp b{font-size:19px;white-space:nowrap}
+h3{font-size:15px;margin:18px 0 8px}
+.be td{font-size:14px}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+.warn{background:#2a1f00;border:1px solid var(--y);color:var(--y);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Vender um ativo: <b>como a carteira fica</b></h1>
+<p class="sub">Escolha o ativo, coloque o deságio e diga para onde vai o dinheiro. Ao lado aparece a carteira depois da venda: patrimônio, rentabilidade acumulada em % do CDI e a taxa média daqui para frente.</p>
+
+<div class="grid">
+<div>
+  <div class="card">
+    <h2>Carteira do cliente</h2>
+    <div class="row">
+      <div><label for="pl">Patrimônio (R$)</label><input id="pl" inputmode="decimal"></div>
+      <div><label for="pc">Rentabilidade acumulada (% do CDI)</label><input id="pc" inputmode="decimal"></div>
+    </div>
+    <label style="margin-top:12px">Janela dessa rentabilidade</label>
+    <div class="seg" id="win"></div>
+    <div class="row">
+      <div><label for="cw">CDI acumulado na janela (%)</label><input id="cw" inputmode="decimal"></div>
+      <div><label for="tm">Taxa média hoje (% do CDI)</label><input id="tm" inputmode="decimal" placeholder="igual à rentabilidade"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ativo que vai vender</h2>
+    <div class="row">
+      <div><label for="sn">Nome</label><input id="sn" placeholder="Ex.: Debênture XYZ"></div>
+      <div><label for="sv">Valor na carteira (R$)</label><input id="sv" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label for="sx">Indexador</label><select id="sx"></select></div>
+      <div><label for="st">Taxa (%)</label><input id="st" inputmode="decimal"></div>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="si"> Isento</label>
+    </div>
+    <div class="row">
+      <div><label for="du">Deságio em</label><select id="du"><option value="rs">R$</option><option value="pct">%</option></select></div>
+      <div><label for="dv" id="dvl">Deságio</label><input id="dv" inputmode="decimal"></div>
+    </div>
+    <div class="hint" id="shint"></div>
+  </div>
+
+  <div class="card">
+    <h2>Para onde vai o dinheiro</h2>
+    <div class="seg" id="dst"></div>
+    <div id="dTroca">
+      <div class="row">
+        <div><label for="nn">Ativo novo</label><input id="nn" placeholder="Ex.: LCA Banco B"></div>
+        <div><label for="na">Valor aplicado (R$)</label><input id="na" inputmode="decimal" placeholder="tudo o que recebeu"></div>
+      </div>
+      <div class="row">
+        <div><label for="nx">Indexador</label><select id="nx"></select></div>
+        <div><label for="nt">Taxa (%)</label><input id="nt" inputmode="decimal"></div>
+        <label class="chk" style="align-self:end"><input type="checkbox" id="ni"> Isento</label>
+      </div>
+    </div>
+    <div id="dResg"><div class="row"><div><label for="rv">Valor que o cliente vai usar (R$)</label><input id="rv" inputmode="decimal" placeholder="tudo o que recebeu"></div></div></div>
+    <div class="row" style="margin-top:12px"><div><label for="kx">O que sobrar fica em caixa a (% do CDI)</label><input id="kx" inputmode="decimal"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Premissas da projeção</h2>
+    <div class="row">
+      <div><label for="cdi">CDI projetado (% a.a.)</label><input id="cdi" inputmode="decimal"></div>
+      <div><label for="ipca">IPCA projetado (% a.a.)</label><input id="ipca" inputmode="decimal"></div>
+      <div><label for="ir">IR para gross-up (%)</label><input id="ir" inputmode="decimal"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="gu"> Comparar isentos pelo equivalente bruto</label>
+    <button type="button" id="ex" style="margin-top:8px;height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ln);background:transparent;color:var(--mut);font:inherit;cursor:pointer">Voltar ao exemplo</button>
+  </div>
+</div>
+
+<div class="card res" id="out"></div>
+</div>
+<p class="note">Rentabilidade acumulada: o deságio entra como perda na janela; um resgate não muda a rentabilidade (só o patrimônio). Taxa média: média ponderada em % do CDI da carteira daqui para frente, com IPCA+ e pré convertidos pelas premissas. Sem aportes e resgates no meio da janela. Tudo fica salvo neste navegador.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='simVenda.v1';
+const IDX={pct:'% do CDI',cdim:'CDI +',ipca:'IPCA +',pre:'Pré'};
+const WIN=[['m','No mês'],['a','No ano'],['12','12 meses'],['o','Outra']];
+const DST=[['caixa','Fica em caixa'],['troca','Troca por outro ativo'],['resg','Cliente vai usar']];
+const def={pl:'3.000.000',pc:'120',w:'12',cws:{m:'1,15',a:'13,80',12:'14,90',o:'14,90'},tm:'',
+  sn:'Debênture XYZ',sv:'100.000',sx:'cdim',st:'0,80',si:false,du:'rs',dv:'1.000',
+  d:'troca',nn:'LCA Banco B',na:'',nx:'pct',nt:'95',ni:true,rv:'',kx:'100',
+  cdi:'14,90',ipca:'4,50',ir:'15',gu:true};
+let s;
+try{s=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){s=structuredClone(def)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const num=v=>{v=String(v??'').trim().replace(/\s|R\$|%/g,'');if(!v)return NaN;
+  if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return parseFloat(v)};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=v=>(v>0?'+':'')+f(v);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pr=()=>({cdi:num(s.cdi)/100,ipca:num(s.ipca)/100,ir:num(s.ir)/100,gu:s.gu});
+function eq(x,t,i,p){t=num(t)/100;if(!isFinite(t)||!(p.cdi>0))return NaN;let e;
+  if(x==='pct')e=t;else if(x==='cdim')e=((1+p.cdi)*(1+t)-1)/p.cdi;else if(x==='ipca')e=((1+p.ipca)*(1+t)-1)/p.cdi;else e=t/p.cdi;
+  if(i&&p.gu&&p.ir<1)e/=(1-p.ir);return e}
+const rate=(x,t,i)=>(x==='pct'?`${t}% do CDI`:x==='pre'?`Pré ${t}%`:`${IDX[x]} ${t}%`)+(i?' (isento)':'');
+const cellD=(a,b,d=2,u=' p.p.')=>{const v=b-a,c=Math.abs(v)<.005?'zero':v>0?'up':'dn';return`<span class="d ${c}">${sg(v)}${u}</span>`};
+
+const segs=()=>{
+  $('win').innerHTML=WIN.map(([k,l])=>`<button type="button" data-w="${k}" class="${s.w===k?'on':''}">${l}</button>`).join('');
+  $('dst').innerHTML=DST.map(([k,l])=>`<button type="button" data-d="${k}" class="${s.d===k?'on':''}">${l}</button>`).join('');
+  $('cw').value=s.cws[s.w]??'';
+  $('dTroca').classList.toggle('hide',s.d!=='troca');$('dResg').classList.toggle('hide',s.d!=='resg');
+  $('dvl').textContent=`Deságio (${s.du==='rs'?'R$':'%'})`;$('dv').placeholder=s.du==='rs'?'1.000':'1';
+};
+const IDS=['pl','pc','tm','sn','sv','sx','st','du','dv','nn','na','nx','nt','rv','kx','cdi','ipca','ir'],CK=['si','ni','gu'];
+function fill(){IDS.forEach(k=>$(k).value=s[k]);CK.forEach(k=>$(k).checked=s[k]);segs()}
+
+function calc(){
+  const p=pr(),o=$('out');window.__card=null;
+  const P=num(s.pl),c=num(s.pc)/100,cw=num(s.cws[s.w])/100,tmv=num(s.tm),cf=isFinite(tmv)?tmv/100:c;
+  const V=num(s.sv),dq=num(s.dv),D=!isFinite(dq)?0:Math.abs(s.du==='rs'?dq:V*dq/100);
+  const es=eq(s.sx,s.st,s.si,p),ek=(isFinite(num(s.kx))?num(s.kx):100)/100;
+  $('shint').innerHTML=V>0?`Deságio de <b>${brl(D)}</b> = <b>${f(D/V*100)}%</b> do principal · recebe <b>${brl(V-D)}</b>${isFinite(es)?` · rende hoje <b>${f(es*100)}% do CDI</b>${s.si&&p.gu?' bruto':''}`:''}`:'';
+  if(!(P>0)||!isFinite(c)||!(cw>0)||!(V>0)||!(p.cdi>0)){o.innerHTML='<h2>Carteira depois da venda</h2><p class="note">Preencha patrimônio, rentabilidade, CDI da janela e o valor do ativo.</p>';return}
+  if(V>P||D>V){o.innerHTML='<h2>Carteira depois da venda</h2><div class="warn">Confira os valores: o ativo não pode ser maior que a carteira, nem o deságio maior que o ativo.</div>';return}
+  const N=V-D;let A=0,R=0,en=NaN;
+  if(s.d==='troca'){A=isFinite(num(s.na))?Math.min(num(s.na),N):N;en=eq(s.nx,s.nt,s.ni,p)}
+  if(s.d==='resg'){R=isFinite(num(s.rv))?Math.min(num(s.rv),N):N}
+  const K=N-A-R,P2=P-D-R;
+  // rentabilidade acumulada na janela
+  const r=c*cw,P0=P/(1+r),r2=r-D/P0,c2=r2/cw;
+  // taxa média projetada
+  const esV=isFinite(es)?es:cf,enV=isFinite(en)?en:0;
+  const numr=P*cf-V*esV+A*enV+K*ek,cf2=P2>0?numr/P2:NaN;
+  const y1=P*cf*p.cdi,y2=P2*cf2*p.cdi,gain=(cf2-cf)*P2*p.cdi,pay=D>0&&gain>0?D/(gain/12):NaN;
+  const be=A>0?(cf*P2-(P*cf-V*esV+K*ek))/A:NaN;
+  const wl=WIN.find(w=>w[0]===s.w)[1].toLowerCase();
+  const seg=[[D,'var(--dn)','Deságio'],[A,'var(--y)',s.nn||'Ativo novo'],[K,'var(--bl)','Caixa'],[R,'#9a9a9a','Cliente usa']].filter(x=>x[0]>0.5);
+  o.innerHTML=`<h2>Carteira depois da venda</h2>
+  <div class="note" style="margin:0 0 4px">Para onde vão os ${brl(V)} de ${esc(s.sn||'ativo')}</div>
+  <div class="flow">${seg.map(x=>`<i style="width:${x[0]/V*100}%;background:${x[1]}"></i>`).join('')}</div>
+  <div class="leg">${seg.map(x=>`<span><i style="background:${x[1]}"></i>${esc(x[2])} <b>${brl(x[0])}</b></span>`).join('')}</div>
+  <table>
+    <tr><th></th><th>Antes</th><th>Depois</th></tr>
+    <tr><td>Patrimônio</td><td>${brl(P)}</td><td class="af">${brl(P2)}${P2!==P?`<span class="d ${P2<P?'dn':'up'}">${brl(P2-P)}</span>`:''}</td></tr>
+    <tr><td>Rentabilidade ${wl} (% do CDI)</td><td>${f(c*100)}%</td><td class="af">${f(c2*100)}%${cellD(c*100,c2*100)}</td></tr>
+    <tr><td>Taxa média daqui para frente (% do CDI)</td><td>${f(cf*100)}%</td><td class="af">${isFinite(cf2)?f(cf2*100)+'%'+cellD(cf*100,cf2*100):'—'}</td></tr>
+    <tr><td>Rendimento projetado por ano</td><td>${brl(y1)}</td><td class="af">${isFinite(y2)?brl(y2):'—'}</td></tr>
+  </table>
+  <div class="kp">
+    <div><small>Deságio tira da rentabilidade</small><b class="${D>0?'dn':''}">${sg((c2-c)*100)} p.p.</b></div>
+    <div><small>${s.d==='resg'?'Taxa média muda':'Recupera o deságio em'}</small><b>${s.d==='resg'?sg((cf2-cf)*100)+' p.p.':D>0?(isFinite(pay)?f(pay,1)+' meses':'não recupera'):'sem deságio'}</b></div>
+  </div>
+  ${isFinite(be)?`<h3>Para a troca não piorar a taxa média, o ativo novo precisa render</h3><table class="be" style="margin-top:0">
+    <tr><td>% do CDI${p.gu?' (bruto equivalente)':''}</td><td>${f(be*100)}%</td></tr>
+    ${p.gu&&p.ir<1?`<tr><td>% do CDI se for isento</td><td>${f(be*(1-p.ir)*100)}%</td></tr>`:''}
+    <tr><td>CDI +</td><td>${f(((1+be*p.cdi)/(1+p.cdi)-1)*100)}%</td></tr>
+    <tr><td>IPCA +</td><td>${f(((1+be*p.cdi)/(1+p.ipca)-1)*100)}%</td></tr>
+    <tr><td>Prefixado</td><td>${f(be*p.cdi*100)}%</td></tr></table>`:''}`;
+  const dLbl={caixa:'Venda e fica em caixa',troca:'Troca de ativo',resg:'Venda para uso do cliente'}[s.d];
+  const rows=[[`Vende · ${s.sn||'Ativo'}`,`${brl(V)} · ${rate(s.sx,s.st,s.si)}`,''],[`Deságio`,`${brl(-D)} · ${f(D/V*100)}%`,D>0?'dn':'']];
+  if(A>0)rows.push([`Entra · ${s.nn||'Ativo novo'}`,`${brl(A)} · ${rate(s.nx,s.nt,s.ni)}`,'']);
+  if(K>0.5)rows.push(['Fica em caixa',`${brl(K)} · ${f(ek*100,0)}% do CDI`,'']);
+  if(R>0)rows.push(['Cliente vai usar',brl(R),'']);
+  rows.push(['Taxa média projetada',`${f(cf*100)}% → ${f(cf2*100)}% do CDI`,cf2>=cf?'up':'dn']);
+  window.__card={kicker:dLbl,title:`Rentabilidade ${wl} em % do CDI`,before:c*100,after:c2*100,dpp:(c2-c)*100,rows,
+    lines:[['Patrimônio depois',brl(P2),''],s.d!=='resg'&&D>0?['Deságio recuperado em',isFinite(pay)?f(pay,1)+' meses':'não recupera',isFinite(pay)?'':'dn']:['Rendimento projetado por ano',brl(y2),'']],
+    note:`Projeção com CDI de ${s.cdi}% a.a. e IPCA de ${s.ipca}% a.a.; CDI acumulado na janela de ${s.cws[s.w]}%. Simulação, não é garantia de rentabilidade.`};
+}
+
+fill();
+['sx','nx'].forEach(k=>$(k).innerHTML=Object.entries(IDX).map(([v,l])=>`<option value="${v}">${l}</option>`).join(''));
+fill();
+IDS.forEach(k=>$(k).addEventListener('input',e=>{s[k]=e.target.value;save();if(k==='du')segs();calc()}));
+CK.forEach(k=>$(k).addEventListener('change',e=>{s[k]=e.target.checked;save();calc()}));
+$('cw').addEventListener('input',e=>{s.cws[s.w]=e.target.value;save();calc()});
+$('win').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;s.w=w;save();segs();calc()});
+$('dst').addEventListener('click',e=>{const d=e.target.dataset.d;if(!d)return;s.d=d;save();segs();calc()});
+$('ex').onclick=()=>{s=structuredClone(def);save();fill();calc()};
+calc();
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simuladores de CDI</title>
-<meta name="claude:search" content="Dois simuladores de rentabilidade em percentual do CDI, em abas. Carteira total mostra quanto trocar ativos muda o percentual do CDI projetado da carteira e a taxa mínima da entrada. Ativo específico mostra quanto um deságio na venda ou uma remarcação a mercado tira do percentual do CDI acumulado. Um botão gera uma imagem do resultado para baixar e enviar. Visual escuro com destaque amarelo.">
+<meta name="claude:search" content="Três simuladores de rentabilidade em percentual do CDI, em abas. Vender ativo mostra como a carteira fica depois de vender um ativo com deságio, conforme o dinheiro fica em caixa, vai para outro ativo ou é usado pelo cliente. Carteira total mostra quanto trocar ativos muda o percentual do CDI projetado da carteira e a taxa mínima da entrada. Ativo específico mostra quanto um deságio na venda ou uma remarcação a mercado tira do percentual do CDI acumulado. Um botão gera uma imagem do resultado para baixar e enviar. Visual escuro com destaque amarelo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -43,11 +43,13 @@ iframe.on{display:block}
 <body>
 <div class="top">
   <nav>
+    <a href="#venda" data-t="venda">Vender ativo<small>como a carteira fica</small></a>
     <a href="#carteira" data-t="carteira">Carteira total<small>troca de ativos</small></a>
     <a href="#ativo" data-t="ativo">Ativo específico<small>deságio e remarcação</small></a>
   </nav>
   <button class="btn" id="exp" type="button">Gerar imagem</button>
 </div>
+<iframe id="venda" title="Vender ativo"></iframe>
 <iframe id="carteira" title="Carteira total"></iframe>
 <iframe id="ativo" title="Ativo específico"></iframe>
 
@@ -68,9 +70,9 @@ iframe.on{display:block}
 <script>
 {
 const $=id=>document.getElementById(id);
-const SRC={carteira:'carteira.html',ativo:'ativo.html'};
-let cur='carteira',blob=null,url=null,dl=null;
-const show=()=>{cur=SRC[location.hash.slice(1)]?location.hash.slice(1):'carteira';
+const SRC={venda:'venda.html',carteira:'carteira.html',ativo:'ativo.html'};
+let cur='venda',blob=null,url=null,dl=null;
+const show=()=>{cur=SRC[location.hash.slice(1)]?location.hash.slice(1):'venda';
   for(const k in SRC){const f=$(k),on=k===cur;f.classList.toggle('on',on);if(on&&!f.getAttribute('src'))f.src=SRC[k]}
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===cur))};
 addEventListener('hashchange',show);show();
@@ -134,7 +136,7 @@ let tm;$('cli').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(ren
 $('save').onclick=async()=>{if(!blob)return;
   if(!dl){$('msg').textContent='O download não está disponível aqui. Segure a imagem para salvar.';return}
   const nm=($('cli').value.trim()||'simulacao').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'simulacao';
-  try{await dl.save({filename:`${nm} - ${cur==='carteira'?'realocacao':'desagio'}.png`,data:blob});$('msg').textContent='Imagem salva.'}
+  try{await dl.save({filename:`${nm} - ${{venda:'venda',carteira:'realocacao',ativo:'desagio'}[cur]}.png`,data:blob});$('msg').textContent='Imagem salva.'}
   catch(e){$('msg').textContent=e&&e.code==='declined'?'Download cancelado.':e&&e.code==='rate_limited'?'Aguarde um instante e tente de novo.':'Não deu para baixar aqui. Segure a imagem para salvar.'}};
 (async()=>{try{dl=window.claude&&typeof window.claude.use==='function'?await window.claude.use('downloads'):null}catch(e){dl=null}})();
 }
