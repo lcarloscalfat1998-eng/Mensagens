@@ -100,7 +100,7 @@ td b{font-weight:700}
       <button class="btn" id="addR" type="button">+ Remarcação</button>
       <button class="btn gh" id="reset" type="button">Exemplo</button>
     </div>
-    <p class="note">Deságio é a perda na venda (1% em R$ 100 mil = R$ 1 mil). Remarcação é a variação do preço na curva de mercado: use negativo para queda e positivo para ganho.</p>
+    <p class="note">Deságio é a perda na venda: informe em % do principal ou direto em reais (1% em R$ 100 mil = R$ 1 mil). Remarcação é a variação do preço na curva de mercado: use negativo para queda e positivo para ganho.</p>
   </div>
 </div>
 
@@ -115,8 +115,8 @@ const $=id=>document.getElementById(id);
 const KEY='simDesagio.v1';
 const WIN=[['m','No mês'],['a','No ano'],['12','12 meses'],['o','Outra']];
 const def={w:'12',pl:'1.000.000',pc:'120',mt:'115',cws:{m:'1,15',a:'13,80',12:'14,90',o:'14,90'},evs:[
-  {k:'v',n:'Debênture XYZ',v:'100.000',p:'1'},
-  {k:'r',n:'NTN-B 2035',v:'150.000',p:'-2'}]};
+  {k:'v',n:'Debênture XYZ',v:'100.000',p:'1.000',u:'rs'},
+  {k:'r',n:'NTN-B 2035',v:'150.000',p:'-2',u:'pct'}]};
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))||structuredClone(def)}catch(e){st=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -127,7 +127,7 @@ const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFracti
 const sg=v=>(v>0?'+':'')+f(v);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // valor em R$ de cada evento: venda perde v*deságio; remarcação soma v*variação
-const rs=e=>{const v=num(e.v),p=num(e.p)/100;if(!(v>0)||!isFinite(p))return NaN;return e.k==='v'?-v*Math.abs(p):v*p};
+const rs=e=>{const v=num(e.v),q=num(e.p);if(!(v>0)||!isFinite(q))return NaN;const x=e.u==='rs'?q:v*q/100;return e.k==='v'?-Math.abs(x):x};
 
 function renderWin(){
   $('win').innerHTML=WIN.map(([k,l])=>`<button type="button" data-w="${k}" class="${st.w===k?'on':''}">${l}</button>`).join('');
@@ -143,8 +143,8 @@ function renderEvs(){
     </div>
     <div class="g">
       <div><label>${e.k==='v'?'Valor vendido (R$)':'Posição (R$)'}</label><input data-f="v" inputmode="decimal" value="${esc(e.v)}"></div>
-      <div><label>${e.k==='v'?'Deságio (%)':'Variação (%)'}</label><input data-f="p" inputmode="decimal" value="${esc(e.p)}" placeholder="${e.k==='v'?'1':'-2 ou 1,5'}"></div>
-      <div><label>Em R$</label><input data-rs readonly tabindex="-1" style="color:var(--mut)"></div>
+      <div><label>Informar em</label><select data-f="u"><option value="pct"${e.u!=='rs'?' selected':''}>%</option><option value="rs"${e.u==='rs'?' selected':''}>R$</option></select></div>
+      <div><label>${e.k==='v'?'Deságio':'Variação'} (${e.u==='rs'?'R$':'%'})</label><input data-f="p" inputmode="decimal" value="${esc(e.p)}" placeholder="${e.u==='rs'?(e.k==='v'?'1.000':'-3.000 ou 2.000'):(e.k==='v'?'1':'-2 ou 1,5')}"></div>
     </div>
     <div class="eq" data-eq></div>
   </div>`).join(''):'<p class="note" style="margin-top:0">Nenhum evento ainda.</p>';
@@ -157,8 +157,7 @@ function calc(){
   const r=ok?c*cw:NaN,P0=ok?P/(1+r):NaN;
   const ppOf=x=>x/P0/cw*100; // R$ -> p.p. do CDI na janela
   document.querySelectorAll('.ev').forEach(el=>{const e=st.evs[+el.dataset.i],x=rs(e);
-    el.querySelector('[data-rs]').value=isFinite(x)?brl(x):'';
-    el.querySelector('[data-eq]').innerHTML=isFinite(x)&&ok?`Pesa <b>${f(Math.abs(x)/P*100,3)}%</b> da carteira e ${x<0?'tira':'soma'} <b>${f(Math.abs(ppOf(x)))} p.p.</b> do CDI`:'';});
+    el.querySelector('[data-eq]').innerHTML=isFinite(x)&&ok?`${e.u==='rs'?`<b>${f(Math.abs(x)/num(e.v)*100)}%</b> do principal`:`<b>${brl(x)}</b>`} · pesa <b>${f(Math.abs(x)/P*100,3)}%</b> da carteira e ${x<0?'tira':'soma'} <b>${f(Math.abs(ppOf(x)))} p.p.</b> do CDI`:'';});
   const o=$('out');
   window.__card=null;
   if(!ok){o.innerHTML='<h2>Resultado</h2><p class="note">Preencha patrimônio, % do CDI e CDI acumulado na janela.</p>';return}
@@ -207,11 +206,11 @@ function calc(){
 ['pl','pc','mt'].forEach(k=>{$(k).value=st[k];$(k).addEventListener('input',e=>{st[k]=e.target.value;save();calc()})});
 $('cw').addEventListener('input',e=>{st.cws[st.w]=e.target.value;save();calc()});
 $('win').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;st.w=w;save();renderWin();calc()});
-$('evs').addEventListener('input',e=>{const el=e.target.closest('.ev'),k=e.target.dataset.f;if(!el||!k)return;st.evs[+el.dataset.i][k]=e.target.value;save();calc()});
+$('evs').addEventListener('input',e=>{const el=e.target.closest('.ev'),k=e.target.dataset.f;if(!el||!k)return;st.evs[+el.dataset.i][k]=e.target.value;save();if(k==='u')renderEvs();else calc()});
 $('evs').addEventListener('click',e=>{const el=e.target.closest('.ev');if(!el)return;const i=+el.dataset.i;
   if(e.target.dataset.k){st.evs[i].k=e.target.dataset.k;save();renderEvs()}
   else if(e.target.closest('[data-del]')){st.evs.splice(i,1);save();renderEvs()}});
-const add=k=>{st.evs.push({k,n:'',v:'',p:''});save();renderEvs();const l=document.querySelectorAll('.ev');l[l.length-1]?.querySelector('.nm')?.focus()};
+const add=k=>{st.evs.push({k,n:'',v:'',p:'',u:'pct'});save();renderEvs();const l=document.querySelectorAll('.ev');l[l.length-1]?.querySelector('.nm')?.focus()};
 $('addV').onclick=()=>add('v');$('addR').onclick=()=>add('r');
 $('reset').onclick=()=>{st=structuredClone(def);save();['pl','pc','mt'].forEach(k=>$(k).value=st[k]);renderWin();renderEvs()};
 renderWin();renderEvs();

@@ -110,7 +110,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--y);outline
       <div><label for="cdi">CDI projetado (% a.a.)</label><input id="cdi" inputmode="decimal"></div>
       <div><label for="ipca">IPCA projetado (% a.a.)</label><input id="ipca" inputmode="decimal"></div>
       <div><label for="ir">IR para gross-up (%)</label><input id="ir" inputmode="decimal"></div>
-      <div><label for="cs">Custo de saída (R$)</label><input id="cs" inputmode="decimal" placeholder="deságio, multa…"></div>
+      <div><label for="cs">Outros custos de saída (R$)</label><input id="cs" inputmode="decimal" placeholder="deságio, multa…"></div>
     </div>
     <label class="chk"><input type="checkbox" id="gu"> Comparar isentos pelo equivalente bruto (gross-up)</label>
   </div>
@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id);
 const KEY='simCdi.v1';
 const IDX={pct:'% do CDI',cdim:'CDI +',ipca:'IPCA +',pre:'Pré'};
 const def={pl:'1.000.000',pc:'104',cdi:'14,90',ipca:'4,50',ir:'15',cs:'',gu:true,movs:[
-  {s:-1,n:'CDB Banco A',v:'200.000',x:'pct',t:'102',i:false},
+  {s:-1,n:'CDB Banco A',v:'200.000',x:'pct',t:'102',i:false,d:''},
   {s:1,n:'LCA Banco B',v:'200.000',x:'pct',t:'92',i:true}]};
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))||structuredClone(def)}catch(e){st=structuredClone(def)}
@@ -158,15 +158,16 @@ function renderMovs(){
       <div><label>Taxa (%)</label><input data-f="t" inputmode="decimal" value="${esc(m.t)}"></div>
       <label class="isen"><input type="checkbox" data-f="i"${m.i?' checked':''}> Isento</label>
     </div>
+    ${m.s<0?`<div class="g" style="margin-top:10px"><div><label>Deságio na venda (R$)</label><input data-f="d" inputmode="decimal" value="${esc(m.d||'')}" placeholder="opcional"></div></div>`:''}
     <div class="eq" data-eq></div>
   </div>`).join(''):'<p class="note" style="margin-top:0">Nenhuma movimentação ainda.</p>';
   calc();
 }
 
 function calc(){
-  const p=prem(),P=num(st.pl),c=num(st.pc)/100,cs=num(st.cs)||0;
+  const p=prem(),P=num(st.pl),c=num(st.pc)/100,cg=num(st.cs)||0,dsg=st.movs.reduce((a,m)=>a+(m.s<0&&num(m.d)>0?num(m.d):0),0),cs=cg+dsg;
   document.querySelectorAll('.mov').forEach(el=>{const m=st.movs[+el.dataset.k],e=eqCdi(m,p);
-    el.querySelector('[data-eq]').innerHTML=isFinite(e)?`Equivale a <b>${pct(e*100)}% do CDI</b>${m.i&&p.gu?' bruto':''} · ${m.s<0?'sai':'entra'} ${isFinite(num(m.v))?brl(num(m.v)):'—'}`:'Preencha valor e taxa';});
+    el.querySelector('[data-eq]').innerHTML=isFinite(e)?`Equivale a <b>${pct(e*100)}% do CDI</b>${m.i&&p.gu?' bruto':''} · ${m.s<0?'sai':'entra'} ${isFinite(num(m.v))?brl(num(m.v)):'—'}${m.s<0&&num(m.d)>0&&num(m.v)>0?` · deságio de <b>${pct(num(m.d)/num(m.v)*100)}%</b>, recebe ${brl(num(m.v)-num(m.d))}`:''}`:'Preencha valor e taxa';});
   const o=$('out');
   window.__card=null;
   if(!(P>0)||!isFinite(c)||!(p.cdi>0)){o.innerHTML='<h2>Resultado</h2><p class="note">Preencha patrimônio, % do CDI atual e CDI projetado.</p>';return}
@@ -179,17 +180,17 @@ function calc(){
   const dpp=(nC-c)*100;
   const rendA=P*c*p.cdi,rendB=nP*nC*p.cdi;
   const ganho=(nC-c)*nP*p.cdi; // diferença de rentabilidade sobre o novo patrimônio
+  const pay=cs>0&&ganho>0?cs/(ganho/12):NaN;
   const cls=Math.abs(dpp)<0.005?'zero':dpp>0?'up':'dn';
   const mx=Math.max(c,nC||0,1)*1.12;
   const be=vIn>0?(sOut-c*vOut+c*vIn)/vIn:NaN;
   const rt=m=>m.x==='pct'?`${m.t}% do CDI`:m.x==='pre'?`Pré ${m.t}%`:`${IDX[m.x]} ${m.t}%`;
   if(!bad)window.__card={kicker:'Simulação de realocação',title:'Rentabilidade da carteira em % do CDI',before:c*100,after:nC*100,dpp,
     rows:rows.map(r=>[(r.m.s<0?'Sai · ':'Entra · ')+(r.m.n||'Ativo'),`${brl(r.v)} · ${rt(r.m)}${r.m.i?' (isento)':''}`,'']),
-    lines:[['Diferença estimada por ano',(ganho>=0?'+':'')+brl(ganho),ganho>=0?'up':'dn'],['Patrimônio',brl(nP),'']],
+    lines:[['Diferença estimada por ano',(ganho>=0?'+':'')+brl(ganho),ganho>=0?'up':'dn'],cs>0?['Deságio recuperado em',isFinite(pay)?pct(pay,1)+' meses':'não recupera',isFinite(pay)?'':'dn']:['Patrimônio',brl(nP),'']],
     note:`Projeção com CDI de ${st.cdi}% a.a. e IPCA de ${st.ipca}% a.a.${p.gu?`, isentos comparados pelo equivalente bruto (IR ${st.ir}%)`:''}. Simulação, não é garantia de rentabilidade.`};
   const contrib=rows.map(r=>({n:r.m.n||'Sem nome',s:r.m.s,d:bad?0:r.m.s*r.v*(r.e-c)/nP*100}));
   const cm=Math.max(...contrib.map(x=>Math.abs(x.d)),0.01);
-  const pay=cs>0&&ganho>0?cs/(ganho/12):NaN;
   o.innerHTML=`<h2>Depois da movimentação</h2>
   ${bad?'<div class="warn">As saídas passam do patrimônio. Confira os valores.</div>':`
   <div class="big"><span class="v">${pct(nC*100)}%</span><span class="d ${cls}">${dpp>=0?'+':''}${pct(dpp)} p.p.</span></div>
@@ -202,7 +203,7 @@ function calc(){
   <div class="kp">
     <div><small>Diferença por ano</small><b class="${cls}">${ganho>=0?'+':''}${brl(ganho)}</b></div>
     <div><small>Rendimento projetado/ano</small><b>${brl(rendB)}</b></div>
-    ${cs>0?`<div><small>Custo de saída</small><b>${brl(cs)}</b></div><div><small>Recupera o custo em</small><b>${isFinite(pay)?pct(pay,1)+' meses':'não recupera'}</b></div>`:''}
+    ${cs>0?`<div><small>${dsg>0?'Deságio + custos de saída':'Custo de saída'}</small><b>${brl(cs)}</b></div><div><small>Recupera o custo em</small><b>${isFinite(pay)?pct(pay,1)+' meses':'não recupera'}</b></div>`:''}
   </div>
   ${contrib.length?`<div class="contrib"><h3>Quanto cada movimento puxa</h3>${contrib.map(x=>`
     <div class="ct"><div class="t"><b class="mid"></b><i style="${x.d>=0?'left:50%':'right:50%'};width:${Math.abs(x.d)/cm*50}%;background:${x.d>=0?'var(--up)':'var(--dn)'}"></i><span>${x.s<0?'Sai':'Entra'} · ${esc(x.n)}</span></div><div class="n ${x.d>=0?'up':'dn'}">${x.d>=0?'+':''}${pct(x.d)}</div></div>`).join('')}</div>`:''}
