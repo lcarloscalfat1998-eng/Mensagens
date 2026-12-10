@@ -115,6 +115,12 @@ h3{font-size:15px;margin:18px 0 8px}
         <div><label for="nt">Taxa (%)</label><input id="nt" inputmode="decimal"></div>
         <label class="chk" style="align-self:end"><input type="checkbox" id="ni"> Isento</label>
       </div>
+      <div class="row">
+        <div><label for="ck">Na compra</label><select id="ck"><option value="none">Sem ágio ou deságio</option><option value="agio">Ágio (paga acima)</option><option value="desagio">Deságio (paga abaixo)</option></select></div>
+        <div><label for="cu">Informar em</label><select id="cu"><option value="rs">R$</option><option value="pct">%</option></select></div>
+        <div><label for="cv" id="cvl">Valor</label><input id="cv" inputmode="decimal"></div>
+      </div>
+      <div class="hint" id="chint"></div>
     </div>
     <div id="dResg"><div class="row"><div><label for="rv">Valor que o cliente vai usar (R$)</label><input id="rv" inputmode="decimal" placeholder="tudo o que recebeu"></div></div></div>
     <div class="row" style="margin-top:12px"><div><label for="kx">O que sobrar fica em caixa a (% do CDI)</label><input id="kx" inputmode="decimal"></div></div>
@@ -134,7 +140,7 @@ h3{font-size:15px;margin:18px 0 8px}
 
 <div class="card res" id="out"></div>
 </div>
-<p class="note">Rentabilidade acumulada: o deságio entra como perda na janela; um resgate não muda a rentabilidade (só o patrimônio). Taxa média: média ponderada em % do CDI da carteira daqui para frente, com IPCA+ e pré convertidos pelas premissas. Sem aportes e resgates no meio da janela. Tudo fica salvo neste navegador.</p>
+<p class="note">Rentabilidade acumulada: deságio ou ágio na venda e na compra entram como perda ou ganho na janela; um resgate não muda a rentabilidade (só o patrimônio). Taxa média: média ponderada em % do CDI da carteira daqui para frente, com IPCA+ e pré convertidos pelas premissas. Sem aportes e resgates no meio da janela. Tudo fica salvo neste navegador.</p>
 </div>
 
 <script>
@@ -146,7 +152,7 @@ const WIN=[['m','No mês'],['a','No ano'],['12','12 meses'],['o','Outra']];
 const DST=[['caixa','Fica em caixa'],['troca','Troca por outro ativo'],['resg','Cliente vai usar']];
 const def={pl:'3.000.000',pc:'120',w:'12',cws:{m:'1,15',a:'13,80',12:'14,90',o:'14,90'},tm:'',
   sn:'Debênture XYZ',sv:'100.000',sx:'cdim',st:'0,80',si:false,dk:'perda',du:'rs',dv:'1.000',
-  d:'troca',nn:'LCA Banco B',na:'',nx:'pct',nt:'95',ni:true,rv:'',kx:'100',
+  d:'troca',nn:'LCA Banco B',na:'',nx:'pct',nt:'95',ni:true,ck:'none',cu:'rs',cv:'',rv:'',kx:'100',
   cdi:'14,90',ipca:'4,50',ir:'15',gu:true};
 let s;
 try{s=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){s=structuredClone(def)}
@@ -165,13 +171,14 @@ const rate=(x,t,i,k)=>(x==='pct'?`${t}% do CDI`:x==='pre'?`Pré ${t}%`:`${IDX[x]
 const cellD=(a,b,d=2,u=' p.p.')=>{const v=b-a,c=Math.abs(v)<.005?'zero':v>0?'up':'dn';return`<span class="d ${c}">${sg(v)}${u}</span>`};
 
 const segs=()=>{
+  $('cvl').textContent=s.ck==='agio'?`Ágio (${s.cu==='rs'?'R$':'%'})`:s.ck==='desagio'?`Deságio (${s.cu==='rs'?'R$':'%'})`:'Valor';$('cv').disabled=s.ck==='none';$('cu').disabled=s.ck==='none';
   $('win').innerHTML=WIN.map(([k,l])=>`<button type="button" data-w="${k}" class="${s.w===k?'on':''}">${l}</button>`).join('');
   $('dst').innerHTML=DST.map(([k,l])=>`<button type="button" data-d="${k}" class="${s.d===k?'on':''}">${l}</button>`).join('');
   $('cw').value=s.cws[s.w]??'';
   $('dTroca').classList.toggle('hide',s.d!=='troca');$('dResg').classList.toggle('hide',s.d!=='resg');
   $('dvl').textContent=`${s.dk==='ganho'?'Ágio':'Deságio'} (${s.du==='rs'?'R$':'%'})`;$('dv').placeholder=s.du==='rs'?'1.000':'1';
 };
-const IDS=['pl','pc','tm','sn','sv','sx','st','dk','du','dv','nn','na','nx','nt','rv','kx','cdi','ipca','ir'],CK=['si','ni','gu'];
+const IDS=['pl','pc','tm','sn','sv','sx','st','dk','du','dv','nn','na','nx','nt','ck','cu','cv','rv','kx','cdi','ipca','ir'],CK=['si','ni','gu'];
 function fill(){IDS.forEach(k=>$(k).value=s[k]);CK.forEach(k=>$(k).checked=s[k]);segs()}
 
 function calc(){
@@ -185,16 +192,19 @@ function calc(){
   const N=V-D;let A=0,R=0,en=NaN;
   if(s.d==='troca'){A=isFinite(num(s.na))?Math.min(num(s.na),N):N;en=eq(s.nx,s.nt,s.ni,p)}
   if(s.d==='resg'){R=isFinite(num(s.rv))?Math.min(num(s.rv),N):N}
-  const K=N-A-R,P2=P-D-R;
+  const cq=num(s.cv),Ac=s.d!=='troca'||!(A>0)||s.ck==='none'||!isFinite(cq)?0:Math.abs(s.cu==='rs'?cq:A*cq/100)*(s.ck==='agio'?1:-1);
+  $('chint').innerHTML=Ac?`${Ac>0?'Ágio':'Deságio'} de <b>${brl(Math.abs(Ac))}</b> = <b>${f(Math.abs(Ac)/A*100)}%</b> · paga <b>${brl(A)}</b>, o ativo entra na carteira valendo <b>${brl(A-Ac)}</b>`:'';
+  const L=D+Ac; // perda imediata total (negativo = ganho)
+  const K=N-A-R,P2=P-L-R;
   // rentabilidade acumulada na janela
-  const r=c*cw,P0=P/(1+r),r2=r-D/P0,c2=r2/cw;
+  const r=c*cw,P0=P/(1+r),r2=r-L/P0,c2=r2/cw;
   // taxa média projetada
   const esV=isFinite(es)?es:cf,enV=isFinite(en)?en:0;
-  const numr=P*cf-V*esV+A*enV+K*ek,cf2=P2>0?numr/P2:NaN;
-  const y1=P*cf*p.cdi,y2=P2*cf2*p.cdi,gain=(cf2-cf)*P2*p.cdi,pay=D>0&&gain>0?D/(gain/12):NaN;
-  const be=A>0?(cf*P2-(P*cf-V*esV+K*ek))/A:NaN;
+  const numr=P*cf-V*esV+(A-Ac)*enV+K*ek,cf2=P2>0?numr/P2:NaN;
+  const y1=P*cf*p.cdi,y2=P2*cf2*p.cdi,gain=(cf2-cf)*P2*p.cdi,pay=L>0&&gain>0?L/(gain/12):NaN;
+  const be=A-Ac>0?(cf*P2-(P*cf-V*esV+K*ek))/(A-Ac):NaN;
   const wl=WIN.find(w=>w[0]===s.w)[1].toLowerCase();
-  const base=V+Math.max(-D,0);const seg=[[D,'var(--dn)','Deságio'],[A,'var(--y)',s.nn||'Ativo novo'],[K,'var(--bl)','Caixa'],[R,'#9a9a9a','Cliente usa']].filter(x=>x[0]>0.5);
+  const base=V+Math.max(-D,0);const seg=[[D,'var(--dn)','Deságio na venda'],[A,'var(--y)',s.nn||'Ativo novo'],[K,'var(--bl)','Caixa'],[R,'#9a9a9a','Cliente usa']].filter(x=>x[0]>0.5);
   o.innerHTML=`<h2>Carteira depois da venda</h2>
   <div class="note" style="margin:0 0 4px">Para onde vão os ${brl(V)} de ${esc(s.sn||'ativo')}${D<0?` + ${brl(-D)} de ágio`:''}</div>
   <div class="flow">${seg.map(x=>`<i style="width:${x[0]/base*100}%;background:${x[1]}"></i>`).join('')}</div>
@@ -207,8 +217,8 @@ function calc(){
     <tr><td>Rendimento projetado por ano</td><td>${brl(y1)}</td><td class="af">${isFinite(y2)?brl(y2):'—'}</td></tr>
   </table>
   <div class="kp">
-    <div><small>${D<0?'Ágio soma na rentabilidade':'Deságio tira da rentabilidade'}</small><b class="${D>0?'dn':D<0?'up':''}">${sg((c2-c)*100)} p.p.</b></div>
-    <div><small>${s.d==='resg'?'Taxa média muda':D<0?'Venda com ágio':'Recupera o deságio em'}</small><b>${s.d==='resg'?sg((cf2-cf)*100)+' p.p.':D>0?(isFinite(pay)?f(pay,1)+' meses':'não recupera'):D<0?'ganho imediato':'sem deságio'}</b></div>
+    <div><small>${L<0?'Soma na rentabilidade agora':'Tira da rentabilidade agora'}</small><b class="${L>0?'dn':L<0?'up':''}">${sg((c2-c)*100)} p.p.</b></div>
+    <div><small>${s.d==='resg'?'Taxa média muda':L<0?'Resultado imediato':'Recupera a perda em'}</small><b>${s.d==='resg'?sg((cf2-cf)*100)+' p.p.':L>0?(isFinite(pay)?f(pay,1)+' meses':'não recupera'):L<0?'+'+brl(-L):'sem perda'}</b></div>
   </div>
   ${isFinite(be)?`<h3>Para a troca não piorar a taxa média, o ativo novo precisa render</h3><table class="be" style="margin-top:0">
     <tr><td>% do CDI${p.gu?' (bruto equivalente)':''}</td><td>${f(be*100)}%</td></tr>
@@ -217,20 +227,21 @@ function calc(){
     <tr><td>IPCA +</td><td>${f(((1+be*p.cdi)/(1+p.ipca)-1)*100)}%</td></tr>
     <tr><td>Prefixado</td><td>${f(be*p.cdi*100)}%</td></tr></table>`:''}`;
   const dLbl={caixa:'Venda e fica em caixa',troca:'Troca de ativo',resg:'Venda para uso do cliente'}[s.d];
-  const rows=[[`Vende · ${s.sn||'Ativo'}`,`${brl(V)} · ${rate(s.sx,s.st,s.si)}`,''],[D<0?'Ágio na venda':'Deságio',`${D<0?'+':''}${brl(-D)} · ${f(Math.abs(D)/V*100)}%`,D>0?'dn':D<0?'up':'']];
+  const rows=[[`Vende · ${s.sn||'Ativo'}`,`${brl(V)} · ${rate(s.sx,s.st,s.si)}`,''],[D<0?'Ágio na venda':'Deságio na venda',`${D<0?'+':''}${brl(-D)} · ${f(Math.abs(D)/V*100)}%`,D>0?'dn':D<0?'up':'']];
   if(A>0)rows.push([`Entra · ${s.nn||'Ativo novo'}`,`${brl(A)} · ${rate(s.nx,s.nt,s.ni)}`,'']);
+  if(Ac)rows.push([Ac>0?'Ágio na compra':'Deságio na compra',`${Ac<0?'+':''}${brl(-Ac)} · ${f(Math.abs(Ac)/A*100)}%`,Ac>0?'dn':'up']);
   if(K>0.5)rows.push(['Fica em caixa',`${brl(K)} · ${f(ek*100,0)}% do CDI`,'']);
   if(R>0)rows.push(['Cliente vai usar',brl(R),'']);
   rows.push(['Taxa média projetada',`${f(cf*100)}% → ${f(cf2*100)}% do CDI`,cf2>=cf?'up':'dn']);
   window.__card={kicker:dLbl,title:`Rentabilidade ${wl} em % do CDI`,before:c*100,after:c2*100,dpp:(c2-c)*100,rows,
-    lines:[['Patrimônio depois',brl(P2),''],s.d!=='resg'&&D>0?['Deságio recuperado em',isFinite(pay)?f(pay,1)+' meses':'não recupera',isFinite(pay)?'':'dn']:['Rendimento projetado por ano',brl(y2),'']],
+    lines:[['Patrimônio depois',brl(P2),''],s.d!=='resg'&&L>0?['Perda recuperada em',isFinite(pay)?f(pay,1)+' meses':'não recupera',isFinite(pay)?'':'dn']:['Rendimento projetado por ano',brl(y2),'']],
     note:`Projeção com CDI de ${s.cdi}% a.a. e IPCA de ${s.ipca}% a.a.; CDI acumulado na janela de ${s.cws[s.w]}%. Simulação, não é garantia de rentabilidade.`};
 }
 
 fill();
 ['sx','nx'].forEach(k=>$(k).innerHTML=Object.entries(IDX).map(([v,l])=>`<option value="${v}">${l}</option>`).join(''));
 fill();
-IDS.forEach(k=>$(k).addEventListener('input',e=>{s[k]=e.target.value;save();if(k==='du'||k==='dk')segs();calc()}));
+IDS.forEach(k=>$(k).addEventListener('input',e=>{s[k]=e.target.value;save();if(['du','dk','ck','cu'].includes(k))segs();calc()}));
 CK.forEach(k=>$(k).addEventListener('change',e=>{s[k]=e.target.checked;save();calc()}));
 $('cw').addEventListener('input',e=>{s.cws[s.w]=e.target.value;save();calc()});
 $('win').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;s.w=w;save();segs();calc()});
