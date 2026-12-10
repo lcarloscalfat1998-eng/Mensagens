@@ -4,44 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simuladores de CDI</title>
-<meta name="claude:search" content="Dois simuladores de rentabilidade em percentual do CDI, em abas. Carteira total mostra quanto trocar ativos muda o percentual do CDI projetado da carteira e a taxa mínima da entrada. Ativo específico mostra quanto um deságio na venda ou uma remarcação a mercado tira do percentual do CDI acumulado. Visual escuro com destaque amarelo.">
+<meta name="claude:search" content="Dois simuladores de rentabilidade em percentual do CDI, em abas. Carteira total mostra quanto trocar ativos muda o percentual do CDI projetado da carteira e a taxa mínima da entrada. Ativo específico mostra quanto um deságio na venda ou uma remarcação a mercado tira do percentual do CDI acumulado. Um botão gera uma imagem do resultado para baixar e enviar. Visual escuro com destaque amarelo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: só a moldura das duas ferramentas
-   IDEA: duas abas de uma mesa de trabalho
-   PICTURE: a própria ferramenta ocupa a tela
+/* VOICE: só a moldura das duas ferramentas e a saída para o cliente
+   IDEA: duas abas de uma mesa de trabalho, com uma "foto" do resultado para enviar
+   PICTURE: a ferramenta ocupa a tela; a imagem do cliente aparece numa prévia
    COLOUR and TYPE: preto #0a0a0a, amarelo #ffc709, Inter
-   LAYOUT: barra de abas no topo, ferramenta abaixo em tela cheia */
+   LAYOUT: abas e botão no topo, ferramenta abaixo em tela cheia */
 :root{color-scheme:dark}
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#0a0a0a;color:#f2f2f2;font:16px/1.4 Inter,system-ui,sans-serif}
 body{display:flex;flex-direction:column}
-nav{display:flex;gap:6px;padding:10px max(4vw,16px) 0;border-bottom:1px solid #2a2a2a;overflow-x:auto;flex:none}
+.top{display:flex;align-items:flex-end;gap:10px;padding:10px max(4vw,16px) 0;border-bottom:1px solid #2a2a2a;flex:none}
+nav{display:flex;gap:6px;overflow-x:auto;flex:1}
 nav a{flex:none;display:flex;align-items:center;height:44px;padding:0 18px;border-radius:10px 10px 0 0;color:#9a9a9a;text-decoration:none;font-weight:700;font-size:15px;border:1px solid transparent;border-bottom:0}
-nav a:focus-visible{outline:2px solid #ffc709}
 nav a.on{background:#151515;color:#ffc709;border-color:#2a2a2a}
 nav a small{font-weight:500;color:#9a9a9a;margin-left:8px;font-size:13px}
-@media(max-width:520px){nav a small{display:none}}
+@media(max-width:640px){nav a small{display:none}nav a{padding:0 12px}}
+a:focus-visible,button:focus-visible,input:focus{outline:2px solid #ffc709;outline-offset:1px}
+.btn{flex:none;height:40px;margin-bottom:6px;padding:0 16px;border-radius:9px;border:0;background:#ffc709;color:#000;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn.gh{background:transparent;color:#f2f2f2;border:1px solid #2a2a2a}
 iframe{flex:1;width:100%;border:0;display:none;background:#0a0a0a}
 iframe.on{display:block}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg.on{display:flex}
+.box{background:#151515;border:1px solid #2a2a2a;border-radius:14px;padding:16px;width:min(560px,100%);max-height:100%;overflow:auto}
+.box h2{margin:0 0 10px;font-size:18px}
+.box label{display:block;font-size:13px;color:#9a9a9a;margin-bottom:4px}
+.box input{width:100%;height:44px;background:#0a0a0a;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:9px;padding:0 10px;font:inherit;font-size:16px;margin-bottom:12px}
+.box img{display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:10px;border:1px solid #2a2a2a;background:#0a0a0a}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.acts .btn{margin:0;height:44px}
+.msg{font-size:13px;color:#9a9a9a;margin-top:10px;min-height:1em}
 </style>
 </head>
 <body>
-<nav>
-  <a href="#carteira" data-t="carteira">Carteira total<small>troca de ativos</small></a>
-  <a href="#ativo" data-t="ativo">Ativo específico<small>deságio e remarcação</small></a>
-</nav>
+<div class="top">
+  <nav>
+    <a href="#carteira" data-t="carteira">Carteira total<small>troca de ativos</small></a>
+    <a href="#ativo" data-t="ativo">Ativo específico<small>deságio e remarcação</small></a>
+  </nav>
+  <button class="btn" id="exp" type="button">Gerar imagem</button>
+</div>
 <iframe id="carteira" title="Carteira total"></iframe>
 <iframe id="ativo" title="Ativo específico"></iframe>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="box">
+    <h2 id="dt">Imagem para o cliente</h2>
+    <label for="cli">Nome do cliente (opcional)</label>
+    <input id="cli" autocomplete="off" placeholder="Aparece no topo da imagem">
+    <img id="prev" alt="Prévia da imagem da simulação">
+    <div class="msg" id="msg"></div>
+    <div class="acts">
+      <button class="btn gh" id="close" type="button">Fechar</button>
+      <button class="btn" id="save" type="button">Baixar imagem</button>
+    </div>
+  </div>
+</div>
+
 <script>
 {
+const $=id=>document.getElementById(id);
 const SRC={carteira:'carteira.html',ativo:'ativo.html'};
-const show=()=>{const t=SRC[location.hash.slice(1)]?location.hash.slice(1):'carteira';
-  for(const k in SRC){const f=document.getElementById(k),on=k===t;f.classList.toggle('on',on);
-    if(on&&!f.getAttribute('src'))f.src=SRC[k]}
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t))};
+let cur='carteira',blob=null,url=null,dl=null;
+const show=()=>{cur=SRC[location.hash.slice(1)]?location.hash.slice(1):'carteira';
+  for(const k in SRC){const f=$(k),on=k===cur;f.classList.toggle('on',on);if(on&&!f.getAttribute('src'))f.src=SRC[k]}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===cur))};
 addEventListener('hashchange',show);show();
+
+const f2=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C={bg:'#0a0a0a',sf:'#151515',sf2:'#1e1e1e',ln:'#2a2a2a',ink:'#f2f2f2',mut:'#9a9a9a',y:'#ffc709',up:'#5fd38d',dn:'#ff6b6b'};
+const F=(w,s)=>`${w} ${s}px Inter, system-ui, sans-serif`;
+function fit(x,t,max){let s=t;while(s.length>1&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';return s}
+function rr(x,X,Y,W,H,r,fill){x.beginPath();x.roundRect(X,Y,W,H,r);x.fillStyle=fill;x.fill()}
+
+function draw(d,cli){
+  const W=1080,rows=d.rows.slice(0,8),H=1080+rows.length*76;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);const L=80,R=W-80;let y=110;
+  x.fillStyle=C.y;x.font=F(700,30);x.fillText(d.kicker,L,y);
+  const dt=new Date().toLocaleDateString('pt-BR');x.fillStyle=C.mut;x.font=F(500,28);x.textAlign='right';x.fillText(dt,R,y);x.textAlign='left';
+  y+=70;if(cli){x.fillStyle=C.ink;x.font=F(800,56);x.fillText(fit(x,cli,R-L),L,y);y+=58}
+  x.fillStyle=cli?C.mut:C.ink;x.font=F(cli?500:800,cli?32:50);x.fillText(fit(x,d.title,R-L),L,y);
+  // números
+  y+=110;x.fillStyle=C.mut;x.font=F(500,30);x.fillText('Antes',L,y);x.fillText('Depois',L+430,y);
+  y+=90;x.fillStyle=C.ink;x.font=F(700,72);x.fillText(f2(d.before)+'%',L,y);
+  x.fillStyle=C.y;x.font=F(800,104);x.fillText(f2(d.after)+'%',L+430,y);
+  const up=d.dpp>=0,pill=(up?'+':'')+f2(d.dpp)+' p.p. do CDI';x.font=F(700,32);const pw=x.measureText(pill).width+40;
+  y+=34;rr(x,L+430,y,pw,58,29,up?'rgba(95,211,141,.15)':'rgba(255,107,107,.15)');x.fillStyle=up?C.up:C.dn;x.fillText(pill,L+450,y+40);
+  // barras
+  y+=110;const mx=Math.max(d.before,d.after,100)*1.12,bw=R-L;
+  [[d.before,'#3a3a3a','Antes',C.ink],[d.after,C.y,'Depois','#000']].forEach(([v,col,lb,tc])=>{
+    rr(x,L,y,bw,52,12,C.sf2);rr(x,L,y,Math.max(v,0)/mx*bw,52,12,col);
+    x.fillStyle=tc;x.font=F(700,26);x.fillText(`${lb} · ${f2(v)}%`,L+18,y+35);
+    x.fillStyle='rgba(242,242,242,.55)';x.fillRect(L+100/mx*bw-1,y,3,52);y+=66});
+  x.fillStyle=C.mut;x.font=F(500,24);x.fillText('Linha clara = 100% do CDI',L,y+16);
+  // movimentos
+  y+=80;rows.forEach(([a,b,k])=>{x.fillStyle=C.ln;x.fillRect(L,y-50,bw,2);
+    x.fillStyle=C.ink;x.font=F(700,30);x.fillText(fit(x,a,bw*.40),L,y);
+    x.textAlign='right';x.fillStyle=k==='dn'?C.dn:k==='up'?C.up:C.ink;x.font=F(500,28);x.fillText(fit(x,b,bw*.58),R,y);x.textAlign='left';y+=76});
+  x.fillStyle=C.ln;x.fillRect(L,y-50,bw,2);
+  // linhas de resumo
+  y+=10;const cw=(bw-20)/2;d.lines.slice(0,2).forEach(([a,b,k],i)=>{const X=L+i*(cw+20);rr(x,X,y,cw,120,16,C.sf);
+    x.fillStyle=C.mut;x.font=F(500,26);x.fillText(fit(x,a,cw-40),X+24,y+44);
+    x.fillStyle=k==='dn'?C.dn:k==='up'?C.up:C.ink;x.font=F(800,40);x.fillText(fit(x,b,cw-40),X+24,y+94)});
+  // nota
+  y+=170;x.fillStyle=C.mut;x.font=F(500,22);
+  const words=d.note.split(' ');let ln='';for(const w of words){if(x.measureText(ln+w).width>bw){x.fillText(ln.trim(),L,y);y+=32;ln=''}ln+=w+' '}x.fillText(ln.trim(),L,y);
+  return new Promise(r=>cv.toBlob(r,'image/png'));
+}
+
+async function render(){
+  const w=$(cur).contentWindow,d=w&&w.__card;
+  $('msg').textContent='';
+  if(!d){$('prev').removeAttribute('src');$('save').disabled=true;$('msg').textContent='Preencha a simulação antes de gerar a imagem.';return}
+  try{await document.fonts.load(F(800,40));await document.fonts.load(F(500,20))}catch(e){}
+  blob=await draw(d,$('cli').value.trim());if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('prev').src=url;
+  $('save').disabled=false;
+  if(!dl)$('msg').textContent='Para salvar, segure a imagem e escolha salvar (ou clique com o botão direito).';
+}
+$('exp').onclick=()=>{$('dlg').classList.add('on');render();$('cli').focus()};
+$('close').onclick=()=>$('dlg').classList.remove('on');
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
+let tm;$('cli').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,250)});
+$('save').onclick=async()=>{if(!blob)return;
+  if(!dl){$('msg').textContent='O download não está disponível aqui. Segure a imagem para salvar.';return}
+  const nm=($('cli').value.trim()||'simulacao').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'simulacao';
+  try{await dl.save({filename:`${nm} - ${cur==='carteira'?'realocacao':'desagio'}.png`,data:blob});$('msg').textContent='Imagem salva.'}
+  catch(e){$('msg').textContent=e&&e.code==='declined'?'Download cancelado.':e&&e.code==='rate_limited'?'Aguarde um instante e tente de novo.':'Não deu para baixar aqui. Segure a imagem para salvar.'}};
+(async()=>{try{dl=window.claude&&typeof window.claude.use==='function'?await window.claude.use('downloads'):null}catch(e){dl=null}})();
 }
 </script>
 </body>

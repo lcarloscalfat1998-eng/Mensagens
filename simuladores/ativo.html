@@ -160,6 +160,7 @@ function calc(){
     el.querySelector('[data-rs]').value=isFinite(x)?brl(x):'';
     el.querySelector('[data-eq]').innerHTML=isFinite(x)&&ok?`Pesa <b>${f(Math.abs(x)/P*100,3)}%</b> da carteira e ${x<0?'tira':'soma'} <b>${f(Math.abs(ppOf(x)))} p.p.</b> do CDI`:'';});
   const o=$('out');
+  window.__card=null;
   if(!ok){o.innerHTML='<h2>Resultado</h2><p class="note">Preencha patrimônio, % do CDI e CDI acumulado na janela.</p>';return}
   const tot=st.evs.reduce((a,e)=>a+(isFinite(rs(e))?rs(e):0),0);
   const nr=r+tot/P0,nc=nr/cw,dpp=(nc-c)*100;
@@ -168,6 +169,10 @@ function calc(){
   const room=isFinite(mt)?(c-mt)*cw*P0:NaN; // perda máxima em R$ para ficar na meta
   const left=isFinite(room)?room+tot:NaN;
   const wl=WIN.find(w=>w[0]===st.w)[1].toLowerCase();
+  window.__card={kicker:'Impacto na rentabilidade',title:`Rentabilidade ${wl} em % do CDI`,before:c*100,after:nc*100,dpp,
+    rows:st.evs.filter(e=>isFinite(rs(e))).map(e=>{const x=rs(e);return[(e.k==='v'?'Venda · ':'Remarcação · ')+(e.n||'Ativo'),`${brl(x)} · ${sg(ppOf(x))} p.p.`,x<0?'dn':'up']}),
+    lines:[['Resultado dos eventos',brl(tot),tot<0?'dn':tot>0?'up':''],['Peso na carteira',f(tot/P*100,3)+'%','']],
+    note:`CDI acumulado na janela de ${st.cws[st.w]}%. Simulação, não é garantia de rentabilidade.`};
   const sells=st.evs.filter(e=>e.k==='v'&&num(e.v)>0);
   o.innerHTML=`<h2>Rentabilidade ${wl} depois dos eventos</h2>
   <div class="big"><span class="v">${f(nc*100)}%</span><span class="d ${cls}">${sg(dpp)} p.p.</span></div>
