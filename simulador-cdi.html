@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulador de impacto no CDI</title>
-<meta name="claude:search" content="Simulador que mostra quanto uma movimentação de ativos muda a rentabilidade da carteira medida em percentual do CDI. Informe o patrimônio, o percentual do CDI atual e as saídas e entradas (pós-fixado, CDI mais spread, IPCA mais ou prefixado, isento ou não); a página calcula o novo percentual, a diferença em pontos e em reais por ano e a taxa mínima de entrada para não perder rentabilidade. Visual escuro com destaque amarelo, como uma calculadora de realocação de carteira.">
+<title>Deságio e remarcação no CDI</title>
+<meta name="claude:search" content="Simulador que mostra quanto um deságio na venda de um ativo ou uma remarcação a mercado tira ou soma da rentabilidade da carteira medida em percentual do CDI. Informe patrimônio, o percentual do CDI acumulado e a janela (mês, ano, 12 meses); adicione vendas com deságio e remarcações. A página mostra o novo percentual do CDI, a perda em pontos e o deságio máximo para manter uma meta. Visual escuro com destaque amarelo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: ferramenta de mesa de assessor, direta, números grandes, nada de enfeite
-   IDEA: a régua do CDI da carteira, antes e depois da troca
-   PICTURE: resultado grande com régua antes/depois e contribuição de cada movimento
-   COLOUR and TYPE: preto #0a0a0a, superfície #151515, amarelo #ffc709; Inter com números tabulares
+/* VOICE: ferramenta de mesa do assessor, direta, números grandes
+   IDEA: o extrato de rentabilidade da carteira, antes e depois de realizar o deságio
+   PICTURE: % do CDI grande, régua antes/depois e quanto cada evento tira
+   COLOUR and TYPE: preto #0a0a0a, superfície #151515, amarelo #ffc709; Inter tabular
    LAYOUT: entradas à esquerda, resultado à direita; empilha abaixo de 900px */
 :root{color-scheme:dark;--bg:#0a0a0a;--sf:#151515;--sf2:#1e1e1e;--ln:#2a2a2a;--ink:#f2f2f2;--mut:#9a9a9a;--y:#ffc709;--up:#5fd38d;--dn:#ff6b6b}
 *{box-sizing:border-box;min-width:0}
@@ -19,9 +19,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
 h1 b{color:var(--y)}
-.sub{color:var(--mut);margin:0 0 24px;max-width:70ch}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+.sub{color:var(--mut);margin:0 0 24px;max-width:72ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px}
 .card+.card{margin-top:16px}
 h2{font-size:17px;margin:0 0 12px;font-weight:700}
@@ -29,24 +29,22 @@ h2{font-size:17px;margin:0 0 12px;font-weight:700}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
 input,select{width:100%;height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:9px;padding:0 10px;font:inherit;font-size:16px}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--y);outline-offset:1px}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin-top:12px;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:var(--y)}
-.mov{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--sf2)}
-.mov .top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-.seg{display:flex;border:1px solid var(--ln);border-radius:9px;overflow:hidden;flex:none}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:9px;overflow:hidden;margin-bottom:12px;width:max-content;max-width:100%}
 .seg button{height:40px;padding:0 14px;background:transparent;color:var(--mut);border:0;font:inherit;font-size:14px;cursor:pointer}
 .seg button.on{background:var(--y);color:#000;font-weight:700}
-.mov .nm{flex:1}
+.ev{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--sf2)}
+.ev .top{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.ev .top .seg{margin:0}
+.ev .nm{flex:1 1 160px}
 .x{flex:none;width:40px;height:40px;border-radius:9px;border:1px solid var(--ln);background:transparent;color:var(--mut);font-size:20px;cursor:pointer}
-.mov .g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) auto;gap:10px;align-items:end}
-@media(max-width:560px){.mov .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.mov .eq{font-size:13px;color:var(--mut);margin-top:8px}
-.mov .eq b{color:var(--ink)}
-.isen{display:flex;align-items:center;gap:6px;height:44px;font-size:14px;cursor:pointer;white-space:nowrap}
-.isen input{width:20px;height:20px;accent-color:var(--y)}
+.ev .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.ev .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ev .eq{font-size:13px;color:var(--mut);margin-top:8px}
+.ev .eq b{color:var(--ink)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-weight:600;cursor:pointer}
 .btn.sol{background:var(--y);color:#000}
+.btn.gh{border-color:var(--ln);color:var(--mut)}
 .res{position:sticky;top:16px}
 @media(max-width:900px){.res{position:static}}
 .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
@@ -54,177 +52,164 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--y);outline
 .big .d{font-size:20px;font-weight:700;white-space:nowrap}
 .up{color:var(--up)}.dn{color:var(--dn)}.zero{color:var(--mut)}
 .was{color:var(--mut);margin-top:6px}
-.ruler{margin:22px 0 6px}
+.ruler{margin:20px 0 4px}
 .bar{position:relative;height:30px;background:var(--sf2);border-radius:8px;margin-bottom:8px;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:8px;transition:width .35s}
 .bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;white-space:nowrap}
 .bar.a i{background:#3a3a3a}.bar.b i{background:var(--y)}.bar.b span{color:#000}
 .bar .cdi{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .kp div{background:var(--sf2);border-radius:10px;padding:12px}
 .kp small{display:block;color:var(--mut);font-size:13px}
 .kp b{font-size:19px;white-space:nowrap}
-.contrib h3,.be h3{font-size:15px;margin:18px 0 8px}
-.ct{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
-.ct .t{position:relative;height:22px;background:var(--sf2);border-radius:6px}
-.ct .t i{position:absolute;top:0;bottom:0;border-radius:6px}
-.ct .t .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
-.ct .t span{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;white-space:nowrap;overflow:hidden;max-width:calc(100% - 16px);text-overflow:ellipsis}
-.ct .n{text-align:right;font-weight:700;white-space:nowrap}
-.be table{width:100%;border-collapse:collapse;font-size:14px}
-.be td{padding:7px 0;border-bottom:1px solid var(--ln)}
-.be td:last-child{text-align:right;font-weight:700;white-space:nowrap}
-.note{color:var(--mut);font-size:13px;margin-top:14px}
+h3{font-size:15px;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 0;border-bottom:1px solid var(--ln);text-align:left;font-weight:500}
+th{color:var(--mut);font-size:13px}
+td+td,th+th{text-align:right;white-space:nowrap}
+td b{font-weight:700}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
 .warn{background:#2a1f00;border:1px solid var(--y);color:var(--y);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Quanto essa troca mexe no <b>CDI da carteira</b></h1>
-<p class="sub">Coloque o patrimônio e o % do CDI atual, depois as saídas e entradas. O resultado mostra o novo % do CDI e a taxa mínima para a troca não machucar a rentabilidade.</p>
+<h1>Quanto o deságio tira do <b>CDI da carteira</b></h1>
+<p class="sub">Coloque a carteira e quanto ela acumulou em % do CDI na janela que você acompanha. Depois lance as vendas com deságio e as remarcações. O resultado mostra o novo % do CDI e quanto dá para perder sem sair da meta.</p>
 
 <div class="grid">
 <div>
   <div class="card">
-    <h2>Carteira hoje</h2>
+    <h2>Carteira</h2>
+    <label>Janela de rentabilidade</label>
+    <div class="seg" id="win"></div>
     <div class="row">
-      <div><label for="pl">Patrimônio (R$)</label><input id="pl" inputmode="decimal"></div>
-      <div><label for="pc">Rendendo (% do CDI)</label><input id="pc" inputmode="decimal"></div>
+      <div><label for="pl">Patrimônio hoje (R$)</label><input id="pl" inputmode="decimal"></div>
+      <div><label for="pc">Rentabilidade na janela (% do CDI)</label><input id="pc" inputmode="decimal"></div>
+      <div><label for="cw">CDI acumulado na janela (%)</label><input id="cw" inputmode="decimal"></div>
+      <div><label for="mt">Meta mínima (% do CDI)</label><input id="mt" inputmode="decimal"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>Movimentações</h2>
-    <div id="movs"></div>
+    <h2>Eventos</h2>
+    <div id="evs"></div>
     <div class="btns">
-      <button class="btn" id="addOut" type="button">+ Saída</button>
-      <button class="btn sol" id="addIn" type="button">+ Entrada</button>
-      <button class="btn" id="reset" type="button" style="border-color:var(--ln);color:var(--mut)">Limpar</button>
+      <button class="btn sol" id="addV" type="button">+ Venda com deságio</button>
+      <button class="btn" id="addR" type="button">+ Remarcação</button>
+      <button class="btn gh" id="reset" type="button">Exemplo</button>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>Premissas</h2>
-    <div class="row">
-      <div><label for="cdi">CDI projetado (% a.a.)</label><input id="cdi" inputmode="decimal"></div>
-      <div><label for="ipca">IPCA projetado (% a.a.)</label><input id="ipca" inputmode="decimal"></div>
-      <div><label for="ir">IR para gross-up (%)</label><input id="ir" inputmode="decimal"></div>
-      <div><label for="cs">Custo de saída (R$)</label><input id="cs" inputmode="decimal" placeholder="deságio, multa…"></div>
-    </div>
-    <label class="chk"><input type="checkbox" id="gu"> Comparar isentos pelo equivalente bruto (gross-up)</label>
+    <p class="note">Deságio é a perda na venda (1% em R$ 100 mil = R$ 1 mil). Remarcação é a variação do preço na curva de mercado: use negativo para queda e positivo para ganho.</p>
   </div>
 </div>
 
 <div class="card res" id="out"></div>
 </div>
-<p class="note">Valores de exemplo para começar. Tudo fica salvo neste navegador. Ativos de IPCA+ e pré são convertidos para % do CDI pelas premissas acima, então o resultado é uma projeção, não rentabilidade passada.</p>
+<p class="note">Valores de exemplo. Ajuste o CDI acumulado de cada janela com o número do seu sistema. O cálculo considera o patrimônio do início da janela como patrimônio de hoje dividido por (1 + rentabilidade), sem aportes e resgates no meio. Tudo fica salvo neste navegador.</p>
 </div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const KEY='simCdi.v1';
-const IDX={pct:'% do CDI',cdim:'CDI +',ipca:'IPCA +',pre:'Pré'};
-const def={pl:'1.000.000',pc:'104',cdi:'14,90',ipca:'4,50',ir:'15',cs:'',gu:true,movs:[
-  {s:-1,n:'CDB Banco A',v:'200.000',x:'pct',t:'102',i:false},
-  {s:1,n:'LCA Banco B',v:'200.000',x:'pct',t:'92',i:true}]};
+const KEY='simDesagio.v1';
+const WIN=[['m','No mês'],['a','No ano'],['12','12 meses'],['o','Outra']];
+const def={w:'12',pl:'1.000.000',pc:'120',mt:'115',cws:{m:'1,15',a:'13,80',12:'14,90',o:'14,90'},evs:[
+  {k:'v',n:'Debênture XYZ',v:'100.000',p:'1'},
+  {k:'r',n:'NTN-B 2035',v:'150.000',p:'-2'}]};
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))||structuredClone(def)}catch(e){st=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const num=s=>{s=String(s??'').trim().replace(/\s|R\$/g,'');if(!s)return NaN;
-  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const num=s=>{s=String(s??'').trim().replace(/\s|R\$|%/g,'');if(!s)return NaN;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
-const pct=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=v=>(v>0?'+':'')+f(v);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// valor em R$ de cada evento: venda perde v*deságio; remarcação soma v*variação
+const rs=e=>{const v=num(e.v),p=num(e.p)/100;if(!(v>0)||!isFinite(p))return NaN;return e.k==='v'?-v*Math.abs(p):v*p};
 
-function prem(){return{cdi:num(st.cdi)/100,ipca:num(st.ipca)/100,ir:num(st.ir)/100,gu:st.gu}}
-function eqCdi(m,p){const t=num(m.t)/100;if(!isFinite(t)||!(p.cdi>0))return NaN;let e;
-  if(m.x==='pct')e=t;else if(m.x==='cdim')e=((1+p.cdi)*(1+t)-1)/p.cdi;
-  else if(m.x==='ipca')e=((1+p.ipca)*(1+t)-1)/p.cdi;else e=t/p.cdi;
-  if(m.i&&p.gu&&p.ir<1)e/=(1-p.ir);return e}
-
-function renderMovs(){
-  $('movs').innerHTML=st.movs.length?st.movs.map((m,k)=>`
-  <div class="mov" data-k="${k}">
+function renderWin(){
+  $('win').innerHTML=WIN.map(([k,l])=>`<button type="button" data-w="${k}" class="${st.w===k?'on':''}">${l}</button>`).join('');
+  $('cw').value=st.cws[st.w]??'';
+}
+function renderEvs(){
+  $('evs').innerHTML=st.evs.length?st.evs.map((e,i)=>`
+  <div class="ev" data-i="${i}">
     <div class="top">
-      <div class="seg"><button type="button" data-s="-1" class="${m.s<0?'on':''}">Sai</button><button type="button" data-s="1" class="${m.s>0?'on':''}">Entra</button></div>
-      <input class="nm" data-f="n" value="${esc(m.n)}" placeholder="Nome do ativo" aria-label="Nome do ativo">
+      <div class="seg"><button type="button" data-k="v" class="${e.k==='v'?'on':''}">Venda</button><button type="button" data-k="r" class="${e.k==='r'?'on':''}">Remarcação</button></div>
+      <input class="nm" data-f="n" value="${esc(e.n)}" placeholder="Nome do ativo" aria-label="Nome do ativo">
       <button type="button" class="x" data-del aria-label="Remover">×</button>
     </div>
     <div class="g">
-      <div><label>Valor (R$)</label><input data-f="v" inputmode="decimal" value="${esc(m.v)}"></div>
-      <div><label>Indexador</label><select data-f="x">${Object.entries(IDX).map(([k,l])=>`<option value="${k}"${m.x===k?' selected':''}>${l}</option>`).join('')}</select></div>
-      <div><label>Taxa (%)</label><input data-f="t" inputmode="decimal" value="${esc(m.t)}"></div>
-      <label class="isen"><input type="checkbox" data-f="i"${m.i?' checked':''}> Isento</label>
+      <div><label>${e.k==='v'?'Valor vendido (R$)':'Posição (R$)'}</label><input data-f="v" inputmode="decimal" value="${esc(e.v)}"></div>
+      <div><label>${e.k==='v'?'Deságio (%)':'Variação (%)'}</label><input data-f="p" inputmode="decimal" value="${esc(e.p)}" placeholder="${e.k==='v'?'1':'-2 ou 1,5'}"></div>
+      <div><label>Em R$</label><input data-rs readonly tabindex="-1" style="color:var(--mut)"></div>
     </div>
     <div class="eq" data-eq></div>
-  </div>`).join(''):'<p class="note" style="margin-top:0">Nenhuma movimentação ainda.</p>';
+  </div>`).join(''):'<p class="note" style="margin-top:0">Nenhum evento ainda.</p>';
   calc();
 }
 
 function calc(){
-  const p=prem(),P=num(st.pl),c=num(st.pc)/100,cs=num(st.cs)||0;
-  document.querySelectorAll('.mov').forEach(el=>{const m=st.movs[+el.dataset.k],e=eqCdi(m,p);
-    el.querySelector('[data-eq]').innerHTML=isFinite(e)?`Equivale a <b>${pct(e*100)}% do CDI</b>${m.i&&p.gu?' bruto':''} · ${m.s<0?'sai':'entra'} ${isFinite(num(m.v))?brl(num(m.v)):'—'}`:'Preencha valor e taxa';});
+  const P=num(st.pl),c=num(st.pc)/100,cw=num(st.cws[st.w])/100,mt=num(st.mt)/100;
+  const ok=P>0&&isFinite(c)&&cw>0;
+  const r=ok?c*cw:NaN,P0=ok?P/(1+r):NaN;
+  const ppOf=x=>x/P0/cw*100; // R$ -> p.p. do CDI na janela
+  document.querySelectorAll('.ev').forEach(el=>{const e=st.evs[+el.dataset.i],x=rs(e);
+    el.querySelector('[data-rs]').value=isFinite(x)?brl(x):'';
+    el.querySelector('[data-eq]').innerHTML=isFinite(x)&&ok?`Pesa <b>${f(Math.abs(x)/P*100,3)}%</b> da carteira e ${x<0?'tira':'soma'} <b>${f(Math.abs(ppOf(x)))} p.p.</b> do CDI`:'';});
   const o=$('out');
-  if(!(P>0)||!isFinite(c)||!(p.cdi>0)){o.innerHTML='<h2>Resultado</h2><p class="note">Preencha patrimônio, % do CDI atual e CDI projetado.</p>';return}
-  let vOut=0,vIn=0,sOut=0,sIn=0,bad=false;const rows=[];
-  st.movs.forEach(m=>{const v=num(m.v),e=eqCdi(m,p);if(!(v>0)||!isFinite(e))return;
-    if(m.s<0){vOut+=v;sOut+=v*e}else{vIn+=v;sIn+=v*e}rows.push({m,v,e})});
-  const nP=P-vOut+vIn;
-  if(vOut>P||nP<=0)bad=true;
-  const nC=bad?NaN:(P*c-sOut+sIn)/nP;
-  const dpp=(nC-c)*100;
-  const rendA=P*c*p.cdi,rendB=nP*nC*p.cdi;
-  const ganho=(nC-c)*nP*p.cdi; // diferença de rentabilidade sobre o novo patrimônio
+  if(!ok){o.innerHTML='<h2>Resultado</h2><p class="note">Preencha patrimônio, % do CDI e CDI acumulado na janela.</p>';return}
+  const tot=st.evs.reduce((a,e)=>a+(isFinite(rs(e))?rs(e):0),0);
+  const nr=r+tot/P0,nc=nr/cw,dpp=(nc-c)*100;
   const cls=Math.abs(dpp)<0.005?'zero':dpp>0?'up':'dn';
-  const mx=Math.max(c,nC||0,1)*1.12;
-  const be=vIn>0?(sOut-c*vOut+c*vIn)/vIn:NaN;
-  const contrib=rows.map(r=>({n:r.m.n||'Sem nome',s:r.m.s,d:bad?0:r.m.s*r.v*(r.e-c)/nP*100}));
-  const cm=Math.max(...contrib.map(x=>Math.abs(x.d)),0.01);
-  const pay=cs>0&&ganho>0?cs/(ganho/12):NaN;
-  o.innerHTML=`<h2>Depois da movimentação</h2>
-  ${bad?'<div class="warn">As saídas passam do patrimônio. Confira os valores.</div>':`
-  <div class="big"><span class="v">${pct(nC*100)}%</span><span class="d ${cls}">${dpp>=0?'+':''}${pct(dpp)} p.p.</span></div>
-  <div class="was">Antes ${pct(c*100)}% do CDI · patrimônio ${brl(P)} → ${brl(nP)}</div>
+  const mx=Math.max(c,nc,1)*1.12;
+  const room=isFinite(mt)?(c-mt)*cw*P0:NaN; // perda máxima em R$ para ficar na meta
+  const left=isFinite(room)?room+tot:NaN;
+  const wl=WIN.find(w=>w[0]===st.w)[1].toLowerCase();
+  const sells=st.evs.filter(e=>e.k==='v'&&num(e.v)>0);
+  o.innerHTML=`<h2>Rentabilidade ${wl} depois dos eventos</h2>
+  <div class="big"><span class="v">${f(nc*100)}%</span><span class="d ${cls}">${sg(dpp)} p.p.</span></div>
+  <div class="was">Antes ${f(c*100)}% do CDI · ${f(r*100)}% no período → ${f(nr*100)}%</div>
   <div class="ruler">
-    <div class="bar a"><i style="width:${c/mx*100}%"></i><span>Antes · ${pct(c*100)}%</span><b class="cdi" style="left:${1/mx*100}%" title="100% do CDI"></b></div>
-    <div class="bar b"><i style="width:${Math.max(nC,0)/mx*100}%"></i><span>Depois · ${pct(nC*100)}%</span><b class="cdi" style="left:${1/mx*100}%"></b></div>
+    <div class="bar a"><i style="width:${c/mx*100}%"></i><span>Antes · ${f(c*100)}%</span><b class="cdi" style="left:${100/mx}%"></b></div>
+    <div class="bar b"><i style="width:${Math.max(nc,0)/mx*100}%"></i><span>Depois · ${f(nc*100)}%</span><b class="cdi" style="left:${100/mx}%"></b></div>
     <div class="note" style="margin-top:2px">Linha clara = 100% do CDI</div>
   </div>
   <div class="kp">
-    <div><small>Diferença por ano</small><b class="${cls}">${ganho>=0?'+':''}${brl(ganho)}</b></div>
-    <div><small>Rendimento projetado/ano</small><b>${brl(rendB)}</b></div>
-    ${cs>0?`<div><small>Custo de saída</small><b>${brl(cs)}</b></div><div><small>Recupera o custo em</small><b>${isFinite(pay)?pct(pay,1)+' meses':'não recupera'}</b></div>`:''}
+    <div><small>Resultado dos eventos</small><b class="${tot<0?'dn':tot>0?'up':''}">${brl(tot)}</b></div>
+    <div><small>Peso na carteira</small><b>${f(tot/P*100,3)}%</b></div>
   </div>
-  ${contrib.length?`<div class="contrib"><h3>Quanto cada movimento puxa</h3>${contrib.map(x=>`
-    <div class="ct"><div class="t"><b class="mid"></b><i style="${x.d>=0?'left:50%':'right:50%'};width:${Math.abs(x.d)/cm*50}%;background:${x.d>=0?'var(--up)':'var(--dn)'}"></i><span>${x.s<0?'Sai':'Entra'} · ${esc(x.n)}</span></div><div class="n ${x.d>=0?'up':'dn'}">${x.d>=0?'+':''}${pct(x.d)}</div></div>`).join('')}</div>`:''}
-  ${isFinite(be)?`<div class="be"><h3>Para não perder rentabilidade, as entradas precisam render</h3><table>
-    <tr><td>% do CDI${p.gu?' (bruto equivalente)':''}</td><td>${pct(be*100)}%</td></tr>
-    ${p.gu&&p.ir<1?`<tr><td>% do CDI se for isento</td><td>${pct(be*(1-p.ir)*100)}%</td></tr>`:''}
-    <tr><td>CDI +</td><td>${pct(((1+be*p.cdi)/(1+p.cdi)-1)*100)}%</td></tr>
-    <tr><td>IPCA +</td><td>${pct(((1+be*p.cdi)/(1+p.ipca)-1)*100)}%</td></tr>
-    <tr><td>Prefixado</td><td>${pct(be*p.cdi*100)}%</td></tr></table></div>`:''}
-  `}
-  <p class="note">Contribuição em p.p. do CDI sobre o patrimônio final. Rendimento antes: ${brl(rendA)}/ano.</p>`;
+  ${st.evs.length?`<h3>Quanto cada evento pesa</h3><table>
+    <tr><th>Evento</th><th>R$</th><th>p.p. do CDI</th></tr>
+    ${st.evs.map(e=>{const x=rs(e);if(!isFinite(x))return'';return`<tr><td>${e.k==='v'?'Venda':'Remarc.'} · ${esc(e.n||'sem nome')}</td><td>${brl(x)}</td><td class="${x<0?'dn':'up'}"><b>${sg(ppOf(x))}</b></td></tr>`}).join('')}
+  </table>`:''}
+  ${isFinite(room)?`<h3>Margem até a meta de ${f(mt*100,1)}% do CDI</h3>
+    ${room<0?`<div class="warn">A carteira já está abaixo da meta antes dos eventos.</div>`:`<table>
+    <tr><td>Perda máxima antes dos eventos</td><td><b>${brl(room)}</b></td></tr>
+    <tr><td>Ainda sobra depois dos eventos</td><td class="${left<0?'dn':'up'}"><b>${brl(left)}</b></td></tr>
+    ${sells.map(e=>`<tr><td>Deságio máximo em ${esc(e.n||'venda')} (sozinho)</td><td><b>${f(room/num(e.v)*100)}%</b></td></tr>`).join('')}
+    </table>${left<0?`<div class="warn">Com esses eventos a carteira fica abaixo da meta.</div>`:''}`}`:''}
+  <h3>O mesmo resultado em outras janelas</h3>
+  <table><tr><th>Janela</th><th>CDI acumulado</th><th>p.p. do CDI</th></tr>
+  ${WIN.filter(w=>w[0]!=='o').map(([k,l])=>{const w=num(st.cws[k])/100;if(!(w>0))return'';const pp=tot*(1+c*w)/P/w*100;
+    return`<tr><td>${l}</td><td>${f(w*100)}%</td><td class="${pp<0?'dn':'up'}"><b>${sg(pp)}</b></td></tr>`}).join('')}
+  </table>
+  <p class="note">Quanto menor a janela, mais o mesmo deságio pesa: no mês o CDI acumulado é pequeno, então R$ 1 mil vale muito mais pontos do que em 12 meses. Nas outras janelas uso o mesmo % do CDI da carteira.</p>`;
 }
 
-function bindTop(){
-  ['pl','pc','cdi','ipca','ir','cs'].forEach(k=>{$(k).value=st[k];$(k).addEventListener('input',e=>{st[k]=e.target.value;save();calc()})});
-  $('gu').checked=st.gu;$('gu').addEventListener('change',e=>{st.gu=e.target.checked;save();calc()});
-}
-$('movs').addEventListener('input',e=>{const el=e.target.closest('.mov'),f=e.target.dataset.f;if(!el||!f)return;
-  st.movs[+el.dataset.k][f]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();calc()});
-$('movs').addEventListener('click',e=>{const el=e.target.closest('.mov');if(!el)return;const k=+el.dataset.k;
-  if(e.target.dataset.s){st.movs[k].s=+e.target.dataset.s;save();renderMovs()}
-  else if(e.target.closest('[data-del]')){st.movs.splice(k,1);save();renderMovs()}});
-const add=s=>{st.movs.push({s,n:'',v:'',x:'pct',t:'',i:false});save();renderMovs();
-  const l=document.querySelectorAll('.mov');l[l.length-1]?.querySelector('.nm')?.focus()};
-$('addOut').onclick=()=>add(-1);$('addIn').onclick=()=>add(1);
-$('reset').onclick=()=>{st=structuredClone(def);st.movs=[];save();bindTopVals();renderMovs()};
-function bindTopVals(){['pl','pc','cdi','ipca','ir','cs'].forEach(k=>$(k).value=st[k]);$('gu').checked=st.gu}
-bindTop();renderMovs();
+['pl','pc','mt'].forEach(k=>{$(k).value=st[k];$(k).addEventListener('input',e=>{st[k]=e.target.value;save();calc()})});
+$('cw').addEventListener('input',e=>{st.cws[st.w]=e.target.value;save();calc()});
+$('win').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;st.w=w;save();renderWin();calc()});
+$('evs').addEventListener('input',e=>{const el=e.target.closest('.ev'),k=e.target.dataset.f;if(!el||!k)return;st.evs[+el.dataset.i][k]=e.target.value;save();calc()});
+$('evs').addEventListener('click',e=>{const el=e.target.closest('.ev');if(!el)return;const i=+el.dataset.i;
+  if(e.target.dataset.k){st.evs[i].k=e.target.dataset.k;save();renderEvs()}
+  else if(e.target.closest('[data-del]')){st.evs.splice(i,1);save();renderEvs()}});
+const add=k=>{st.evs.push({k,n:'',v:'',p:''});save();renderEvs();const l=document.querySelectorAll('.ev');l[l.length-1]?.querySelector('.nm')?.focus()};
+$('addV').onclick=()=>add('v');$('addR').onclick=()=>add('r');
+$('reset').onclick=()=>{st=structuredClone(def);save();['pl','pc','mt'].forEach(k=>$(k).value=st[k]);renderWin();renderEvs()};
+renderWin();renderEvs();
 }
 </script>
 </body>
