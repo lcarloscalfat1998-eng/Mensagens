@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simuladores de CDI</title>
+<meta name="claude:search" content="Dois simuladores de rentabilidade em percentual do CDI, em abas. Carteira total mostra quanto trocar ativos muda o percentual do CDI projetado da carteira e a taxa mínima da entrada. Ativo específico mostra quanto um deságio na venda ou uma remarcação a mercado tira do percentual do CDI acumulado. Visual escuro com destaque amarelo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: só a moldura das duas ferramentas
+   IDEA: duas abas de uma mesa de trabalho
+   PICTURE: a própria ferramenta ocupa a tela
+   COLOUR and TYPE: preto #0a0a0a, amarelo #ffc709, Inter
+   LAYOUT: barra de abas no topo, ferramenta abaixo em tela cheia */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0a0a;color:#f2f2f2;font:16px/1.4 Inter,system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:6px;padding:10px max(4vw,16px) 0;border-bottom:1px solid #2a2a2a;overflow-x:auto;flex:none}
+nav a{flex:none;display:flex;align-items:center;height:44px;padding:0 18px;border-radius:10px 10px 0 0;color:#9a9a9a;text-decoration:none;font-weight:700;font-size:15px;border:1px solid transparent;border-bottom:0}
+nav a:focus-visible{outline:2px solid #ffc709}
+nav a.on{background:#151515;color:#ffc709;border-color:#2a2a2a}
+nav a small{font-weight:500;color:#9a9a9a;margin-left:8px;font-size:13px}
+@media(max-width:520px){nav a small{display:none}}
+iframe{flex:1;width:100%;border:0;display:none;background:#0a0a0a}
+iframe.on{display:block}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#carteira" data-t="carteira">Carteira total<small>troca de ativos</small></a>
+  <a href="#ativo" data-t="ativo">Ativo específico<small>deságio e remarcação</small></a>
+</nav>
+<iframe id="carteira" title="Carteira total"></iframe>
+<iframe id="ativo" title="Ativo específico"></iframe>
+<script>
+{
+const SRC={carteira:'carteira.html',ativo:'ativo.html'};
+const show=()=>{const t=SRC[location.hash.slice(1)]?location.hash.slice(1):'carteira';
+  for(const k in SRC){const f=document.getElementById(k),on=k===t;f.classList.toggle('on',on);
+    if(on&&!f.getAttribute('src'))f.src=SRC[k]}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t))};
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
