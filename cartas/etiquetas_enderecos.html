@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetas de endereço</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--preto:#0a0a0a;--amarelo:#ffc709;--sans:"Manrope","Segoe UI",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#1b1b1b;font-family:var(--sans);color:#111}
+
+  /* ---------- painel (não sai na impressão) ---------- */
+  .painel{max-width:900px;margin:28px auto 20px;background:#111;color:#eee;border:1px solid #2b2b2b;border-radius:12px;padding:22px 24px;display:grid;gap:16px}
+  .painel h1{margin:0;font-size:20px;font-weight:800}
+  .painel h1 span{color:var(--amarelo)}
+  .painel p{margin:0;color:#a6a6a6;font-size:14px;line-height:1.5}
+  .grade{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+  label{display:grid;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a6a6a6;font-weight:700}
+  textarea,input,select{font:15px/1.45 var(--sans);color:#f3f3f3;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:9px 11px;text-transform:none;letter-spacing:0;font-weight:500}
+  textarea{min-height:190px;resize:vertical;white-space:pre}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--amarelo);outline-offset:1px}
+  .lado{display:grid;gap:12px;align-content:start}
+  .dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acoes{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .btn{font:700 15px var(--sans);background:var(--amarelo);color:var(--preto);border:0;border-radius:8px;padding:12px 20px;cursor:pointer}
+  .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .conta{font-size:14px;color:#a6a6a6}
+  details{font-size:14px;color:#a6a6a6}
+  details summary{cursor:pointer;color:#ddd;font-weight:700}
+  @media (max-width:720px){.grade{grid-template-columns:1fr}}
+
+  /* ---------- folhas ---------- */
+  .folhas{display:grid;justify-content:center;gap:24px;padding-bottom:40px}
+  .folha{background:#fff;position:relative;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  .etq{position:absolute;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+       font:500 var(--fs,10.5pt)/1.32 var(--sans);color:#111;padding:0 5mm}
+  .etq .l1{font-weight:800}
+  .etq .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ver .etq{outline:1px dashed #c9c9c9;outline-offset:-1px}
+  .recorte .etq{outline:1px dashed #9a9a9a;outline-offset:-1px}
+
+  @media print{
+    body{background:#fff}
+    .painel{display:none}
+    .folhas{display:block;padding:0}
+    .folha{box-shadow:none;break-after:page;page-break-after:always}
+    .folha:last-child{break-after:auto;page-break-after:auto}
+    .ver .etq{outline:none}
+  }
+</style>
+<style id="pagina">@page{size:A4;margin:0}</style>
+</head>
+<body>
+
+<section class="painel" aria-label="Preenchimento">
+  <h1>Etiquetas de <span>endereço</span></h1>
+  <p>Na planilha de endereços, selecione a coluna <b>Endereço para etiqueta</b> (só as linhas dos clientes, sem o título), copie e cole aqui. Também dá para colar as linhas inteiras da planilha, ou digitar à mão deixando uma linha em branco entre um endereço e outro.</p>
+  <div class="grade">
+    <label>Endereços
+      <textarea id="dados" spellcheck="false">"Ana Souza
+Rua das Acácias, 120 - Apto 82
+Jardim Paulista - São Paulo/SP
+CEP 01430-000"
+"João Pereira
+Avenida Brasil, 2500
+Centro - Campinas/SP
+CEP 13015-000"
+"Carlos Mendes
+Rua XV de Novembro, 45 - Sala 3
+Centro - Curitiba/PR
+CEP 80020-310"</textarea>
+    </label>
+    <div class="lado">
+      <label>Folha de etiquetas
+        <select id="modelo"></select>
+      </label>
+      <div class="dupla">
+        <label>Começar na etiqueta nº
+          <input id="inicio" type="number" min="1" value="1">
+        </label>
+        <label>Tamanho da letra (pt)
+          <input id="fonte" type="number" min="7" max="14" step="0.5" value="10.5">
+        </label>
+      </div>
+      <details>
+        <summary>Ajuste fino, se sair deslocado</summary>
+        <div class="dupla" style="margin-top:10px">
+          <label>Mover para a direita (mm)
+            <input id="dx" type="number" step="0.5" value="0">
+          </label>
+          <label>Mover para baixo (mm)
+            <input id="dy" type="number" step="0.5" value="0">
+          </label>
+        </div>
+      </details>
+      <div class="acoes">
+        <button class="btn" id="imprimir" type="button">Imprimir</button>
+        <span class="conta" id="conta"></span>
+      </div>
+    </div>
+  </div>
+  <p>Antes de gastar a folha de etiquetas, imprima uma vez em papel comum e coloque contra a luz por cima da folha de etiquetas para conferir se bate. Na janela de impressão, deixe a escala em 100% (ou "Tamanho real") e as margens em "Nenhuma".</p>
+</section>
+
+<main class="folhas" id="folhas"></main>
+
+<script>
+  // Medidas em mm. Confira com o que vem escrito na caixa das etiquetas.
+  const MODELOS = {
+    a4_14:  {nome:'A4, 14 por folha (99 x 38,1 mm). Ex. Pimaco A4363', papel:[210,297], cols:2, rows:7,  w:99.1,  h:38.1, top:15.15, left:4.65, gx:2.5,  gy:0, fs:11},
+    a4_21:  {nome:'A4, 21 por folha (63,5 x 38,1 mm)',                  papel:[210,297], cols:3, rows:7,  w:63.5,  h:38.1, top:15.15, left:7.2,  gx:2.5,  gy:0, fs:9.5},
+    a4_16:  {nome:'A4, 16 por folha (99,1 x 33,9 mm)',                  papel:[210,297], cols:2, rows:8,  w:99.1,  h:33.9, top:12.9,  left:4.65, gx:2.5,  gy:0, fs:10.5},
+    carta_20:{nome:'Carta, 20 por folha (101,6 x 25,4 mm). Ex. Pimaco 6181', papel:[215.9,279.4], cols:2, rows:10, w:101.6, h:25.4, top:12.7, left:4.0, gx:4.76, gy:0, fs:9},
+    recorte:{nome:'Papel comum A4, para recortar (8 por folha)',        papel:[210,297], cols:2, rows:4,  w:95,    h:62,    top:20,    left:7.5,  gx:5,    gy:5, fs:12, recorte:true}
+  };
+  const $ = s => document.querySelector(s);
+  const sel = $('#modelo');
+  for (const [k, m] of Object.entries(MODELOS)) sel.add(new Option(m.nome, k));
+  sel.addEventListener('change', () => { $('#fonte').value = MODELOS[sel.value].fs; montar(); });
+
+  // Lê o que foi colado: células da planilha (com aspas), linhas inteiras (separadas por tab) ou blocos digitados.
+  function lerCelulas(txt){
+    const linhas = []; let linha = [], campo = '', aspas = false, i = 0;
+    while (i < txt.length){
+      const c = txt[i];
+      if (aspas){
+        if (c === '"' && txt[i+1] === '"'){ campo += '"'; i += 2; continue; }
+        if (c === '"'){ aspas = false; i++; continue; }
+        campo += c; i++; continue;
+      }
+      if (c === '"' && campo === ''){ aspas = true; i++; continue; }
+      if (c === '\t'){ linha.push(campo); campo = ''; i++; continue; }
+      if (c === '\r'){ i++; continue; }
+      if (c === '\n'){ linha.push(campo); linhas.push(linha); linha = []; campo = ''; i++; continue; }
+      campo += c; i++;
+    }
+    linha.push(campo); linhas.push(linha);
+    return linhas.filter(l => l.some(x => x.trim()));
+  }
+
+  function enderecos(){
+    const txt = $('#dados').value.trim();
+    if (!txt) return [];
+    const temAspas = /^\s*"/m.test(txt), temTab = txt.includes('\t');
+    if (!temAspas && !temTab){
+      return txt.split(/\n\s*\n/).map(b => b.split('\n').map(s => s.trim()).filter(Boolean)).filter(b => b.length);
+    }
+    return lerCelulas(txt).map(c => {
+      c = c.map(x => x.trim());
+      // Linha inteira da planilha: Cliente, Saudação, Rua, Número, Complemento, Bairro, Cidade, UF, CEP...
+      if (c.length >= 9 && /^\d{5}-?\d{3}$/.test(c[8])){
+        const rua = c[2] + (c[3] ? ', ' + c[3] : '') + (c[4] ? ' - ' + c[4] : '');
+        return [c[0], rua, c[5] + ' - ' + c[6] + '/' + c[7], 'CEP ' + c[8]];
+      }
+      // Linha inteira com a coluna de etiqueta (10ª coluna)
+      if (c.length >= 10 && c[9].includes('\n')) return c[9].split('\n').filter(Boolean);
+      const t = c.find(x => x.includes('\n')) || c.filter(Boolean).join(' ');
+      return t.split('\n').map(s => s.trim()).filter(Boolean);
+    }).filter(b => b.length);
+  }
+
+  function montar(){
+    const m = MODELOS[sel.value];
+    const lista = enderecos();
+    const inicio = Math.max(1, parseInt($('#inicio').value) || 1) - 1;
+    const dx = parseFloat($('#dx').value) || 0, dy = parseFloat($('#dy').value) || 0;
+    const porFolha = m.cols * m.rows;
+    const total = inicio + lista.length;
+    const nFolhas = Math.max(1, Math.ceil(total / porFolha));
+    $('#pagina').textContent = `@page{size:${m.papel[0]}mm ${m.papel[1]}mm;margin:0}`;
+    const folhas = $('#folhas');
+    folhas.innerHTML = '';
+    folhas.className = 'folhas ' + (m.recorte ? 'recorte' : 'ver');
+    folhas.style.setProperty('--fs', ($('#fonte').value || m.fs) + 'pt');
+    for (let f = 0; f < nFolhas; f++){
+      const folha = document.createElement('div');
+      folha.className = 'folha';
+      folha.style.width = m.papel[0] + 'mm';
+      folha.style.height = m.papel[1] + 'mm';
+      for (let k = 0; k < porFolha; k++){
+        const n = f * porFolha + k;
+        const r = Math.floor(k / m.cols), c = k % m.cols;
+        const e = document.createElement('div');
+        e.className = 'etq';
+        e.style.left = (m.left + dx + c * (m.w + m.gx)) + 'mm';
+        e.style.top = (m.top + dy + r * (m.h + m.gy)) + 'mm';
+        e.style.width = m.w + 'mm';
+        e.style.height = m.h + 'mm';
+        const end = (n >= inicio) ? lista[n - inicio] : null;
+        if (end) end.forEach((t, j) => {
+          const d = document.createElement('div');
+          d.className = 'ln' + (j === 0 ? ' l1' : '');
+          d.textContent = t;
+          e.appendChild(d);
+        });
+        if (end || !m.recorte) folha.appendChild(e);
+      }
+      folhas.appendChild(folha);
+    }
+    const n = lista.length;
+    $('#conta').textContent = `${n} ${n === 1 ? 'etiqueta' : 'etiquetas'}, ${nFolhas} ${nFolhas === 1 ? 'folha' : 'folhas'}`;
+  }
+
+  ['#dados', '#inicio', '#fonte', '#dx', '#dy'].forEach(s => $(s).addEventListener('input', montar));
+  $('#imprimir').addEventListener('click', () => { montar(); window.print(); });
+  montar();
+</script>
+</body>
+</html>
