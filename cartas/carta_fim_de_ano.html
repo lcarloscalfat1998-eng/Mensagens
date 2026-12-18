@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta de fim de ano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --preto:#0a0a0a; --amarelo:#ffc709; --tinta:#1c1c1c; --cinza:#6b6b6b; --linha:#e4e4e4;
+    --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans:"Manrope", "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#1b1b1b;font-family:var(--sans);color:var(--tinta)}
+
+  /* ---------- painel de preenchimento (não sai na impressão) ---------- */
+  .painel{max-width:210mm;margin:28px auto 20px;background:#111;color:#eee;border:1px solid #2b2b2b;border-radius:12px;padding:22px 24px;display:grid;gap:16px}
+  .painel h1{margin:0;font-size:20px;font-weight:800}
+  .painel h1 span{color:var(--amarelo)}
+  .painel p{margin:0;color:#a6a6a6;font-size:14px;line-height:1.5}
+  .campos{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  .campos label{display:grid;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a6a6a6;font-weight:700}
+  .campos textarea,.campos input{font:15px/1.45 var(--sans);color:#f3f3f3;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:10px 12px;text-transform:none;letter-spacing:0;font-weight:500}
+  .campos textarea{min-height:130px;resize:vertical}
+  .campos textarea:focus,.campos input:focus{outline:2px solid var(--amarelo);outline-offset:1px}
+  .lado{display:grid;gap:12px;align-content:start}
+  .acoes{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .btn{font:700 15px var(--sans);background:var(--amarelo);color:var(--preto);border:0;border-radius:8px;padding:12px 20px;cursor:pointer}
+  .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .conta{font-size:14px;color:#a6a6a6}
+  @media (max-width:640px){.campos{grid-template-columns:1fr}}
+
+  /* ---------- folha A4 ---------- */
+  .folhas{display:grid;justify-content:center;gap:24px;padding-bottom:40px}
+  .folha{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  .topo{background:var(--preto);color:#fff;padding:16mm 22mm 13mm;position:relative}
+  .topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.2mm;background:var(--amarelo)}
+  .topo .eyebrow{font:700 9pt var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--amarelo)}
+  .topo h2{margin:3mm 0 0;font:600 34pt/1.05 var(--serif);letter-spacing:-.01em}
+  .topo h2 em{font-style:italic;color:var(--amarelo)}
+  .ano{position:absolute;right:20mm;top:11mm;font:800 54pt/1 var(--sans);color:transparent;-webkit-text-stroke:1.2px var(--amarelo);letter-spacing:-.02em;opacity:.9}
+
+  .corpo{padding:18mm 24mm 0;font:500 13.8pt/1.65 var(--serif);color:var(--tinta);font-variant-numeric:lining-nums}
+  .corpo .saudacao{font-weight:600;font-size:15pt;margin:0 0 6mm}
+  .corpo p{margin:0 0 4.2mm;text-wrap:pretty}
+  .texto[contenteditable]:focus{outline:1.5px dashed var(--amarelo);outline-offset:3mm}
+
+  .assinatura{padding:6mm 24mm 0}
+  .assinatura .despedida{font:italic 500 14pt var(--serif);margin:0 0 16mm}
+  .assinatura .traco{width:62mm;border-top:1px solid var(--tinta);margin-bottom:2.5mm}
+  .assinatura .nome{font:700 11pt var(--sans)}
+  .assinatura .cargo{font:500 9.5pt var(--sans);color:var(--cinza);margin-top:.5mm}
+
+  .rodape{margin-top:auto;padding:0 24mm 14mm;display:flex;align-items:center;gap:4mm}
+  .rodape .barra{height:1mm;width:14mm;background:var(--amarelo)}
+  .rodape .frase{font:700 8pt var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--cinza)}
+
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    .painel{display:none}
+    .folhas{display:block;padding:0}
+    .folha{box-shadow:none;break-after:page;page-break-after:always}
+    .folha:last-child{break-after:auto;page-break-after:auto}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<section class="painel" aria-label="Preenchimento">
+  <h1>Carta de <span>fim de ano</span></h1>
+  <p>Coloque um cliente por linha, já com a saudação do jeito que quer que apareça (Querida Ana, Querido João, Prezado Sr. Carlos). Sai uma folha para cada um. O texto da carta pode ser editado direto na folha abaixo, é só clicar e escrever, e vale para todas.</p>
+  <div class="campos">
+    <label>Clientes (um por linha)
+      <textarea id="clientes">Querida Ana
+Querido João
+Prezado Sr. Carlos</textarea>
+    </label>
+    <div class="lado">
+      <label>Seu nome
+        <input id="assinante" value="Seu Nome">
+      </label>
+      <label>Cargo
+        <input id="cargo" value="Assessor de Investimentos">
+      </label>
+      <div class="acoes">
+        <button class="btn" id="imprimir" type="button">Imprimir / salvar PDF</button>
+        <span class="conta" id="conta"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="folhas" id="folhas">
+  <article class="folha" id="modelo">
+    <header class="topo">
+      <div class="eyebrow">Boas festas</div>
+      <h2>Obrigado por mais<br>um <em>ano juntos</em></h2>
+      <div class="ano" aria-hidden="true">2027</div>
+    </header>
+    <div class="corpo">
+      <p class="saudacao"><span class="cliente">Querida Ana</span>,</p>
+      <div class="texto" contenteditable="true" spellcheck="true">
+        <p>Mais um ano chegando ao fim, e eu não queria deixar passar sem te agradecer de verdade.</p>
+        <p>Obrigado pela confiança ao longo de 2026. Cuidar do seu patrimônio é uma responsabilidade que eu levo muito a sério, e poder contar com você nessa parceria faz toda a diferença no meu trabalho.</p>
+        <p>Foi um ano de decisões importantes, de ajustes e de boas conversas. Cada uma delas me ajudou a entender um pouco mais dos seus planos, e é isso que me move a seguir buscando sempre o melhor para você e para a sua família.</p>
+        <p>Que 2027 chegue com saúde, tranquilidade e muitos motivos para comemorar. Eu sigo por aqui, perto e à disposição, para o que você precisar.</p>
+        <p>Boas festas e um feliz Ano Novo!</p>
+      </div>
+    </div>
+    <div class="assinatura">
+      <p class="despedida">Com carinho,</p>
+      <div class="traco"></div>
+      <div class="nome assinante">Seu Nome</div>
+      <div class="cargo cargo-txt">Assessor de Investimentos</div>
+    </div>
+    <footer class="rodape">
+      <span class="barra"></span>
+      <span class="frase">Feliz 2027</span>
+    </footer>
+  </article>
+</main>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const modelo = $('#modelo');
+  const folhas = $('#folhas');
+
+  function nomes(){
+    return $('#clientes').value.split('\n').map(s => s.trim()).filter(Boolean);
+  }
+
+  // A primeira folha é o modelo editável; as outras são cópias dela.
+  function montar(){
+    const lista = nomes();
+    const assinante = $('#assinante').value.trim() || ' ';
+    const cargo = $('#cargo').value.trim();
+    folhas.querySelectorAll('.copia').forEach(el => el.remove());
+    modelo.querySelector('.cliente').textContent = lista[0] || 'Nome do cliente';
+    modelo.querySelector('.assinante').textContent = assinante;
+    modelo.querySelector('.cargo-txt').textContent = cargo;
+    lista.slice(1).forEach(nome => {
+      const c = modelo.cloneNode(true);
+      c.removeAttribute('id');
+      c.classList.add('copia');
+      c.querySelector('.texto').removeAttribute('contenteditable');
+      c.querySelector('.cliente').textContent = nome;
+      folhas.appendChild(c);
+    });
+    const n = Math.max(lista.length, 1);
+    $('#conta').textContent = n === 1 ? '1 carta' : n + ' cartas';
+  }
+
+  ['#clientes', '#assinante', '#cargo'].forEach(s => $(s).addEventListener('input', montar));
+  modelo.querySelector('.texto').addEventListener('input', montar);
+  $('#imprimir').addEventListener('click', () => { montar(); window.print(); });
+  montar();
+</script>
+</body>
+</html>
